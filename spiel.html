@@ -53,22 +53,28 @@
 <script>(async()=>{
 
 let appSdk,authSdk,firestoreSdk;
-const loadFirebaseSdk=async(base)=>{
-  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Zeitüberschreitung beim Laden von "+base)),9000));
-  return await Promise.race([Promise.all([
-    import(base+"firebase-app.js"),
-    import(base+"firebase-auth.js"),
-    import(base+"firebase-firestore.js")
-  ]),timeout]);
+const loadFirebaseSdk=async(urls)=>{
+  let timeoutId;
+  const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("Zeitüberschreitung beim Laden der Firebase-Bibliothek")),9000);});
+  try{return await Promise.race([Promise.all(urls.map(url=>import(url))),timeout]);}
+  finally{clearTimeout(timeoutId);}
 };
 try{
-  [appSdk,authSdk,firestoreSdk]=await loadFirebaseSdk("https://www.gstatic.com/firebasejs/10.14.1/");
+  [appSdk,authSdk,firestoreSdk]=await loadFirebaseSdk([
+    "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js",
+    "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js",
+    "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"
+  ]);
 }catch(primaryError){
   try{
-    [appSdk,authSdk,firestoreSdk]=await loadFirebaseSdk("https://esm.sh/firebase@10.14.1/");
+    [appSdk,authSdk,firestoreSdk]=await loadFirebaseSdk([
+      "https://esm.sh/firebase@10.14.1/app",
+      "https://esm.sh/firebase@10.14.1/auth",
+      "https://esm.sh/firebase@10.14.1/firestore"
+    ]);
   }catch(fallbackError){
     const reason=fallbackError.message||primaryError.message||"Unbekannter Netzwerkfehler";
-    if(window.showStartupError)window.showStartupError("Firebase konnte nicht geladen werden: "+reason+". Bitte Internetverbindung oder Browser-Sperren prüfen.");
+    if(window.showStartupError)window.showStartupError("Firebase konnte nicht geladen werden: "+reason+". Bitte Internetverbindung prüfen.");
     throw fallbackError;
   }
 }
