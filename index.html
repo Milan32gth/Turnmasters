@@ -26,7 +26,7 @@
         var m=document.getElementById("message");
         if(m)m.textContent="Die Spielsteuerung wurde nicht geladen. Bitte Seite neu laden. Falls es bleibt, blockiert der Browser möglicherweise Firebase (www.gstatic.com).";
       }
-    },700);
+    },15000);
   },true);
 })();
 </script>
@@ -56,7 +56,7 @@ const {getAuth,signInAnonymously,onAuthStateChanged}=authSdk;
 const {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction}=firestoreSdk;
 const firebaseConfig={apiKey:"AIzaSyC_wHh1MMevahi0x8gh-0lqp13-xqqfIP4",authDomain:"turnmasters.firebaseapp.com",projectId:"turnmasters",storageBucket:"turnmasters.firebasestorage.app",messagingSenderId:"298437953386",appId:"1:298437953386:web:51e8fd5f272a300f998713",measurementId:"G-RTHMLHX91V"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-window.__turnmastersModuleReady=true;const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
+window.__turnmastersModuleReady=true;const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
 const say=t=>{const target=$("home").classList.contains("hidden")?$("lobbyMessage"):$("message");if(target)target.textContent=t;};const palette={Rot:"#c84c42",Blau:"#3e82c4",Gelb:"#e0b94e",Grün:"#55a66c"};let cameraStream=null,scanFrame=0;
 function makeCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("")}
 function lobbyUrl(code){const u=new URL(location.href);u.searchParams.set("room",code);return u.toString()}
