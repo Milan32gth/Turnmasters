@@ -8,7 +8,6 @@
 <section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span></div><div class="grid" id="gameScore"></div><canvas id="board3d"></canvas><div class="actions"><button id="rollDice">Würfeln</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><p class="note" id="gameWinner"></p></section>
 </main>
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -45,7 +44,7 @@ function updateGameUI(){
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid;
   $("gameScore").replaceChildren();
   players.forEach((p,i)=>{const d=document.createElement("div");d.className="slot";d.textContent="Spieler "+(i+1)+" · Feld "+((roomData.positions||{})[p.uid]||0);$("gameScore").append(d)});
-  if(boardTokens.length&&roomData.positions){players.forEach((p,i)=>{const token=boardTokens[i];if(!token)return;const pos=(roomData.positions[p.uid]||0)%28,a=pos/28*Math.PI*2;token.position.set(Math.cos(a)*5.35,.86,Math.sin(a)*3.55);});}
+  drawBoard();
 }
 $("rollDice").onclick=async()=>{
   $("rollDice").disabled=true;
@@ -67,39 +66,17 @@ $("rollDice").onclick=async()=>{
     });
   }catch(e){$("gameMessage").textContent=e.message}
 };
-function initBoard3D(){
-  gameStarted=true;
-  const host=$("board3d"),w=host.clientWidth,h=host.clientHeight;
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x17251f);
-  scene.fog=new THREE.Fog(0x17251f,22,42);
-  const camera=new THREE.PerspectiveCamera(42,w/h,0.1,100);
-  camera.position.set(0,15,13);camera.lookAt(0,0,0);
-  const renderer=new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h);renderer.shadowMap.enabled=true;
-  host.replaceChildren(renderer.domElement);
-  scene.add(new THREE.HemisphereLight(0xdce9ff,0x40513a,2));
-  const sun=new THREE.DirectionalLight(0xffe2ad,2.4);sun.position.set(-7,12,8);sun.castShadow=true;scene.add(sun);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(34,28),new THREE.MeshStandardMaterial({color:0x314b38,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.42;ground.receiveShadow=true;scene.add(ground);
-  const board=new THREE.Mesh(new THREE.BoxGeometry(13,.55,9),new THREE.MeshStandardMaterial({color:0x765638,roughness:.72}));board.position.y=0;board.castShadow=true;board.receiveShadow=true;scene.add(board);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(12.7,.12,8.7),new THREE.MeshStandardMaterial({color:0xd8c49b,roughness:.9}));top.position.y=.34;scene.add(top);
-  const colors=[0xc84c42,0x3e82c4,0xe0b94e,0x55a66c];
-  const count=28;
-  for(let i=0;i<count;i++){
-    const a=i/ count*Math.PI*2;
-    const x=Math.cos(a)*5.35,z=Math.sin(a)*3.55;
-    const tile=new THREE.Mesh(new THREE.BoxGeometry(.92,.16,.82),new THREE.MeshStandardMaterial({color:i%4===0?0xc7a45d:0xeee1c5,roughness:.8}));
-    tile.position.set(x,.47,z);tile.rotation.y=-a;tile.castShadow=true;tile.receiveShadow=true;scene.add(tile);
-  }
-  players.slice(0,4).forEach((p,i)=>{
-    const a=(i/Math.max(players.length,2))*Math.PI*2;
-    const token=new THREE.Mesh(new THREE.CylinderGeometry(.32,.4,.55,32),new THREE.MeshStandardMaterial({color:p.color||colors[i],metalness:.18,roughness:.32}));
-    token.position.set(Math.cos(a)*5.35,.86,Math.sin(a)*3.55);token.castShadow=true;scene.add(token);boardTokens[i]=token;
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(.27,24,16),new THREE.MeshStandardMaterial({color:p.color||colors[i],metalness:.2,roughness:.25}));
-    cap.position.set(token.position.x,1.22,token.position.z);scene.add(cap);
-  });
-  const resize=()=>{const nw=host.clientWidth,nh=host.clientHeight;camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh)};
-  new ResizeObserver(resize).observe(host);
-  const animate=()=>{requestAnimationFrame(animate);renderer.render(scene,camera)};animate();
+function initBoard3D(){gameStarted=true;drawBoard();window.addEventListener("resize",drawBoard);}
+function drawBoard(){
+ const canvas=$("board3d");if(!canvas||!roomData)return;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(280,rect.width),h=Math.max(300,rect.height);
+ canvas.width=w*dpr;canvas.height=h*dpr;const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle="#17251f";ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2,rx=Math.min(w*.38,230),ry=Math.min(h*.34,190);
+ ctx.fillStyle="#765638";ctx.beginPath();ctx.ellipse(cx,cy,rx+22,ry+22,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#d8c49b";ctx.beginPath();ctx.ellipse(cx,cy,rx+12,ry+12,0,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<28;i++){const a=i/28*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;ctx.fillStyle=i%4===0?"#c7a45d":"#eee1c5";ctx.beginPath();ctx.arc(x,y,Math.max(9,Math.min(15,w/35)),0,Math.PI*2);ctx.fill();ctx.fillStyle="#26313a";ctx.font="bold 10px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(i+1),x,y);}
+ ctx.fillStyle="#283b30";ctx.beginPath();ctx.ellipse(cx,cy,rx*.57,ry*.55,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f4f1e9";ctx.font="bold 15px system-ui";ctx.textAlign="center";ctx.fillText("TURNMASTERS",cx,cy-5);ctx.font="12px system-ui";ctx.fillStyle="#d8b46a";ctx.fillText("EVERY TURN COUNTS",cx,cy+16);
+ players.slice(0,4).forEach((p,i)=>{const pos=Math.min(27,roomData.positions?.[p.uid]||0),ang=pos/28*Math.PI*2-Math.PI/2,x=cx+Math.cos(ang)*rx+(i-1.5)*5,y=cy+Math.sin(ang)*ry+(i-1.5)*5;ctx.fillStyle=p.color||["#c84c42","#3e82c4","#e0b94e","#55a66c"][i];ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();});
 }
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
 </script></body></html>
