@@ -103,7 +103,7 @@ onAuthStateChanged(auth,async u=>{if(u){user=u;resolveAuthReady(u);const params=
 $("create").onclick=async()=>{const btn=$("create");btn.disabled=true;btn.textContent="Raum wird erstellt …";window.setLoading("RAUM WIRD ERSTELLT","Verbinde mit Firebase …");say("Verbinde mit Firebase …");try{if(!user)await Promise.race([authReady,new Promise((_,reject)=>setTimeout(()=>reject(Error("Firebase-Anmeldung dauert zu lange. Bitte Seite neu laden.")),12000))]);if(!user)throw Error("Firebase-Anmeldung fehlgeschlagen. Bitte Seite neu laden.");let code=makeCode();while((await getDoc(doc(db,"rooms",code))).exists())code=makeCode();roomId=code;const newQrToken=makeCode();document.getElementById("loadingStatus").textContent="Erstelle privaten Spielraum …";await setDoc(doc(db,"rooms",code),{hostUid:user.uid,state:"waiting",playerCount:1,qrToken:newQrToken,createdAt:serverTimestamp()});document.getElementById("loadingStatus").textContent="Spieler wird hinzugefügt …";document.getElementById("loadingStatus").textContent="Spieler wird hinzugefügt …";await setDoc(doc(db,"rooms",code,"players",user.uid),{uid:user.uid,name:"Spieler 1",color:palette.Rot,ready:false,joinedAt:serverTimestamp()});document.getElementById("loadingStatus").textContent="Warteraum wird geöffnet …";document.getElementById("loadingStatus").textContent="Warteraum wird geöffnet …";await enter(code,newQrToken);say("Lobby erstellt. Du bist Spieler 1.");}catch(e){say("Lobby konnte nicht erstellt werden: "+(e.code?e.code+" – ":"")+e.message);}finally{window.hideLoading();btn.disabled=false;btn.textContent="Raum erstellen";}};
 
 $("ready").onclick=async()=>{try{const p=players.find(x=>x.uid===user.uid);if(!p)return;await updateDoc(doc(db,"rooms",roomId,"players",user.uid),{ready:!p.ready})}catch(e){say(e.message)}};
-$("start").onclick=async()=>{const btn=$("start");btn.disabled=true;try{await runTransaction(db,async tx=>{const r=doc(db,"rooms",roomId),s=await tx.get(r);if(!s.exists()||s.data().hostUid!==user.uid||s.data().state!=="waiting")throw Error("Nur der Host kann starten.");const pRef=doc(db,"rooms",roomId,"players",user.uid),ps=await tx.get(pRef);if(!ps.exists())throw Error("Spieler nicht gefunden.");if(players.length<2||!players.every(p=>p.ready))throw Error("Alle Spieler müssen bereit sein.");tx.update(r,{state:"countdown",countdownEndsAt:Date.now()+5000,startedAt:serverTimestamp(),turnIndex:0,turnUid:players[0].uid,positions:Object.fromEntries(players.map(p=>[p.uid,0])),riskUses:Object.fromEntries(players.map(p=>[p.uid,0])),lastRoll:0,lastRollBy:"",turnMessage:"Spiel gestartet – Spieler 1 ist am Zug.",winnerUid:"",qrToken:makeCode()})});say("Der Host hat das Spiel eröffnet.")}catch(e){say((e.code?e.code+" – ":"")+e.message);btn.disabled=false}};
+$("start").onclick=async()=>{const btn=$("start");btn.disabled=true;try{await runTransaction(db,async tx=>{const r=doc(db,"rooms",roomId),s=await tx.get(r);if(!s.exists()||s.data().hostUid!==user.uid||s.data().state!=="waiting")throw Error("Nur der Host kann starten.");const pRef=doc(db,"rooms",roomId,"players",user.uid),ps=await tx.get(pRef);if(!ps.exists())throw Error("Spieler nicht gefunden.");if(players.length<2||!players.every(p=>p.ready))throw Error("Alle Spieler müssen bereit sein.");tx.update(r,{state:"countdown",countdownEndsAt:Date.now()+5000,startedAt:serverTimestamp(),turnIndex:0,turnUid:players[0].uid,positions:Object.assign(Object.fromEntries(players.map(p=>[p.uid,0])),{__riskUses:{}}),lastRoll:0,lastRollBy:"",turnMessage:"Spiel gestartet – Spieler 1 ist am Zug.",winnerUid:"",qrToken:makeCode()})});say("Der Host hat das Spiel eröffnet.")}catch(e){say((e.code?e.code+" – ":"")+e.message);btn.disabled=false}};
 
 let soundContext=null,lastSoundKey="";
 function playGameSound(kind){
@@ -205,11 +205,11 @@ $("riskButton").onclick=async()=>{
    const data=snap.data(),idx=data.turnIndex||0,active=players[idx];
    if(data.state!=="starting"||!active||active.uid!==user.uid||data.turnUid!==user.uid||data.winnerUid)throw Error("Du bist gerade nicht an der Reihe.");
    const positions={...(data.positions||{})},old=positions[user.uid]||0;
-    const riskUses={...(data.riskUses||{})};riskUses[user.uid]=(riskUses[user.uid]||0)+1;
+    const riskUses={...(positions.__riskUses||{})};riskUses[user.uid]=(riskUses[user.uid]||0)+1;positions.__riskUses=riskUses;
     let next=win?Math.min(80,old+10):0;let message=win?"🎡 Risiko: Glück gehabt! +10 Felder!":"🎡 Risiko: Pech gehabt! Zurück auf START – du beginnst von vorn.";
     let winner="";if(next>=80){if(riskUses[user.uid]>=3){winner=user.uid;message+=" Ziel erreicht!";}else{next=0;message+=" Du brauchst mindestens 3 Risiko-Einsätze. Zurück auf START!";}}
     positions[user.uid]=next;const nextIndex=(idx+1)%players.length;
-    tx.update(ref,{positions,riskUses,lastRoll:0,lastRollBy:user.uid,turnIndex:winner?idx:nextIndex,turnUid:winner?user.uid:players[nextIndex].uid,turnMessage:"Spieler "+(idx+1)+": "+message,winnerUid:winner||"",state:winner?"finished":"starting"});
+    tx.update(ref,{positions,lastRoll:0,lastRollBy:user.uid,turnIndex:winner?idx:nextIndex,turnUid:winner?user.uid:players[nextIndex].uid,turnMessage:"Spieler "+(idx+1)+": "+message,winnerUid:winner||""});
   });
   result.textContent=win?"🎉 +10 FELDER!":"💥 ZURÜCK AUF START!";
   playGameSound("risk");
@@ -246,10 +246,10 @@ $("rollDice").onclick=async()=>{
         const events=[()=>{next=Math.min(80,next+2);event+=" 🍀 Zufallsereignis: Rückenwind, +2 Felder!";},()=>{next=Math.max(0,next-2);event+=" 🌪️ Zufallsereignis: Gegenwind, −2 Felder!";},()=>{event+=" ✨ Zufallsereignis: Glück gehabt – keine Änderung!";}];
         events[Math.floor(Math.random()*events.length)]();
       }
-      const riskUses=data.riskUses||{};let winner="";
+      const riskUses=positions.__riskUses||{};let winner="";
        if(next>=80){if((riskUses[user.uid]||0)>=3){next=80;winner=user.uid;event+=" Du hast mindestens 3-mal Risiko eingesetzt – Ziel erreicht!";}else{next=0;event+=" Du brauchst mindestens 3 Risiko-Einsätze, um zu gewinnen. Zurück auf START!";}}
        positions[user.uid]=next;const nextIndex=(idx+1)%players.length;
-       tx.update(ref,{positions,lastRoll:roll,lastRollBy:user.uid,turnIndex:winner?idx:nextIndex,turnUid:winner?user.uid:players[nextIndex].uid,turnMessage:"Spieler "+(idx+1)+": "+event,winnerUid:winner||"",state:winner?"finished":"starting"});
+       tx.update(ref,{positions,lastRoll:roll,lastRollBy:user.uid,turnIndex:winner?idx:nextIndex,turnUid:winner?user.uid:players[nextIndex].uid,turnMessage:"Spieler "+(idx+1)+": "+event,winnerUid:winner||""});
     });
   }catch(e){$("gameMessage").textContent="Zug fehlgeschlagen: "+(e.message||"Unbekannter Fehler");updateGameUI()}
 };
