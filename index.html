@@ -17,6 +17,12 @@
 <section class="panel hidden" id="lobby"><h2>Warteraum</h2><p class="muted">Raumcode: <strong id="shownCode"></strong></p><p id="myPlayerLabel" class="muted">Du bist Spieler 1.</p><label for="playerColor">Deine Spielfarbe</label><select id="playerColor" style="width:100%;padding:13px;border-radius:10px;background:#0f151c;color:white;border:1px solid #53606d;font:inherit"><option value="red">Rot</option><option value="blue">Blau</option><option value="yellow">Gelb</option><option value="green">Grün</option></select><div class="grid" id="slots"></div><div class="invite"><img id="qr" alt="QR-Code zum Beitreten"><div><strong>Mit dem Handy scannen</strong><p class="note">Der QR-Code öffnet TURNMASTERS mit diesem Raumcode.</p><button class="secondary" id="copy">Code kopieren</button></div></div><div class="actions"><button class="secondary" id="ready">Bereit</button><button id="start" disabled>Spiel eröffnen (Host)</button><button class="secondary" id="backMenu">Zurück zum Menü</button></div><p id="message"></p><p class="note" id="lobbyNote">Der Host kann starten, sobald mindestens zwei Spieler im Raum sind und alle bereit sind.</p></section>
 </main>
 <div id="loadingOverlay" role="status" aria-live="polite"><div class="loadingCard"><div class="loadingSpinner"></div><div id="loadingTitle">Lobby wird erstellt</div><div id="loadingText">Bitte warten. TURNMASTERS verbindet sich mit Firebase …</div></div></div>
+<script>
+window.__tmBooted=false;
+window.addEventListener("error",e=>{const m=document.getElementById("homeMessage");if(m&&!window.__tmBooted)m.textContent="Startfehler: "+(e.message||"JavaScript konnte nicht gestartet werden.")+". Bitte Seite neu laden."});
+window.addEventListener("unhandledrejection",e=>{const m=document.getElementById("homeMessage");if(m&&!window.__tmBooted)m.textContent="Verbindungsfehler: "+(e.reason?.message||e.reason||"Unbekannter Fehler")});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!window.__tmBooted){const m=document.getElementById("homeMessage");if(m)m.textContent="Die Spielsteuerung wurde nicht geladen. Prüfe deine Internetverbindung und lade die Seite neu."}},true);
+</script>
 <script type="module">
 let THREE;
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -83,4 +89,5 @@ $("backLobby").onclick=()=>{$("game").classList.add("hidden");$("lobby").classLi
 function backToMenu(){if(unsubscribe){unsubscribe();unsubscribe=null}if(unsubscribePlayerList){unsubscribePlayerList();unsubscribePlayerList=null}roomId=null;roomData=null;players=[];$("lobby").classList.add("hidden");$("game").classList.add("hidden");$("home").classList.remove("hidden");$("roomCode").value="";say("Du bist zurück im Hauptmenü.");}
 $("backMenu").onclick=backToMenu;
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
+window.__tmBooted=true;
 </script></body></html>
