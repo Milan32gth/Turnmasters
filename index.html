@@ -19,9 +19,18 @@
 <div id="loadingOverlay" role="status" aria-live="polite"><div class="loadingCard"><div class="loadingSpinner"></div><div id="loadingTitle">Lobby wird erstellt</div><div id="loadingText">Bitte warten. TURNMASTERS verbindet sich mit Firebase …</div></div></div>
 <script>
 window.__tmBooted=false;
-window.addEventListener("error",e=>{const m=document.getElementById("homeMessage");if(m&&!window.__tmBooted)m.textContent="Startfehler: "+(e.message||"JavaScript konnte nicht gestartet werden.")+". Bitte Seite neu laden."});
-window.addEventListener("unhandledrejection",e=>{const m=document.getElementById("homeMessage");if(m&&!window.__tmBooted)m.textContent="Verbindungsfehler: "+(e.reason?.message||e.reason||"Unbekannter Fehler")});
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!window.__tmBooted){const m=document.getElementById("homeMessage");if(m)m.textContent="Die Spielsteuerung wurde nicht geladen. Prüfe deine Internetverbindung und lade die Seite neu."}},true);
+window.addEventListener("error",function(e){
+ const m=document.getElementById("homeMessage");
+ if(m&&!window.__tmBooted)m.textContent="Ladefehler: "+(e.message||e.filename||"Ein Modul konnte nicht geladen werden.")+". Bitte Seite neu laden.";
+});
+window.addEventListener("unhandledrejection",function(e){
+ const m=document.getElementById("homeMessage");
+ if(m&&!window.__tmBooted)m.textContent="Startfehler: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unbekannter Fehler"));
+});
+setTimeout(function(){
+ const m=document.getElementById("homeMessage");
+ if(m&&!window.__tmBooted)m.textContent="TURNMASTERS konnte seine Firebase-Steuerung nicht starten. Prüfe, ob JavaScript und die Verbindung zu www.gstatic.com erlaubt sind. Lade danach neu.";
+},7000);
 </script>
 <script type="module">
 let THREE;
