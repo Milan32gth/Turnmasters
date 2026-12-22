@@ -83,7 +83,7 @@ const {getAuth,signInAnonymously,onAuthStateChanged}=authSdk;
 const {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction}=firestoreSdk;
 const firebaseConfig={apiKey:"AIzaSyC_wHh1MMevahi0x8gh-0lqp13-xqqfIP4",authDomain:"turnmasters.firebaseapp.com",projectId:"turnmasters",storageBucket:"turnmasters.firebasestorage.app",messagingSenderId:"298437953386",appId:"1:298437953386:web:51e8fd5f272a300f998713",measurementId:"G-RTHMLHX91V"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
+const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
 const say=t=>{const target=$("home").classList.contains("hidden")?$("lobbyMessage"):$("message");if(target)target.textContent=t;};const palette={Rot:"#c84c42",Blau:"#3e82c4",Gelb:"#e0b94e",Grün:"#55a66c"};let cameraStream=null,scanFrame=0;
 
 function makeCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("")}
@@ -245,7 +245,7 @@ $("rollDice").onclick=async()=>{
       const nextIndex=(idx+1)%players.length;
       tx.update(ref,{positions,lastRoll:roll,lastRollBy:user.uid,turnIndex:nextIndex,turnUid:winner?user.uid:players[nextIndex].uid,turnMessage:"Spieler "+(idx+1)+": "+event, winnerUid:winner||""});
     });
-  }catch(e){$("gameMessage").textContent=e.message}
+  }catch(e){$("gameMessage").textContent="Zug fehlgeschlagen: "+(e.message||"Unbekannter Fehler");updateGameUI()}
 };
 function initBoard3D(){gameStarted=true;drawBoard();window.addEventListener("resize",drawBoard);}
 function drawBoard(){
@@ -284,5 +284,7 @@ function drawBoard(){
 }
 $("backMenu").onclick=()=>{if(!confirm("Zurück zum Menü? Du verlässt die aktuelle Partie auf diesem Gerät."))return;if(roomUnsub)roomUnsub();if(playerUnsub)playerUnsub();roomUnsub=null;playerUnsub=null;roomId=null;roomData=null;players=[];gameStarted=false;history.replaceState(null,"",location.pathname);if(countdownTimer)clearInterval(countdownTimer);window.hideLoading();$("game").classList.add("hidden");$("lobby").classList.add("hidden");$("home").classList.remove("hidden");hideCardFlash();lastShownCardMessage="";$("message").textContent="";};
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
+
+window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";
 
 })().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});</script></body></html>
