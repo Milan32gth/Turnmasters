@@ -7,12 +7,36 @@
 <section class="panel hidden" id="lobby"><h2>Warteraum</h2><p class="muted">Raumcode: <strong id="shownCode"></strong></p><div class="grid" id="slots"></div><p class="note">Deine Spielfarbe:</p><div class="actions" id="colorChoices"></div><div class="invite"><img id="qr" alt="QR-Code zum Beitreten"><div><strong>Mit dem Handy scannen</strong><p class="note">Der QR-Code öffnet TURNMASTERS mit diesem Raumcode.</p><button class="secondary" id="copy">Code kopieren</button></div></div><div class="actions"><button class="secondary" id="ready">Bereit</button><button id="start" disabled>Spiel eröffnen (Host)</button></div><p id="lobbyMessage" class="note"></p><p class="note" id="lobbyNote">Der Host kann starten, sobald mindestens zwei Spieler im Raum sind und alle bereit sind.</p></section>
 <section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span></div><div class="grid" id="gameScore"></div><canvas id="board3d"></canvas><div class="actions"><button id="rollDice">Würfeln</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><p class="note" id="gameWinner"></p></section>
 </main>
+<script>
+(function(){
+  window.__turnmastersModuleReady=false;
+  window.addEventListener("error",function(e){
+    var m=document.getElementById("message");
+    if(m)m.textContent="Ladefehler: "+(e.message||"JavaScript konnte nicht gestartet werden.");
+  });
+  window.addEventListener("unhandledrejection",function(e){
+    var m=document.getElementById("message");
+    if(m)m.textContent="Verbindungsfehler: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unbekannter Fehler"));
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("#create");
+    if(!b)return;
+    setTimeout(function(){
+      if(!window.__turnmastersModuleReady){
+        var m=document.getElementById("message");
+        if(m)m.textContent="Die Spielsteuerung wurde nicht geladen. Bitte Seite neu laden. Falls es bleibt, blockiert der Browser möglicherweise Firebase (www.gstatic.com).";
+      }
+    },700);
+  },true);
+})();
+</script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyC_wHh1MMevahi0x8gh-0lqp13-xqqfIP4",authDomain:"turnmasters.firebaseapp.com",projectId:"turnmasters",storageBucket:"turnmasters.firebasestorage.app",messagingSenderId:"298437953386",appId:"1:298437953386:web:51e8fd5f272a300f998713",measurementId:"G-RTHMLHX91V"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+window.__turnmastersModuleReady=true;const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
 const say=t=>{const target=$("home").classList.contains("hidden")?$("lobbyMessage"):$("message");if(target)target.textContent=t;};const palette={Rot:"#c84c42",Blau:"#3e82c4",Gelb:"#e0b94e",Grün:"#55a66c"};let cameraStream=null,scanFrame=0;
 function makeCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("")}
 function lobbyUrl(code){const u=new URL(location.href);u.searchParams.set("room",code);return u.toString()}
