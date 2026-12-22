@@ -21,14 +21,23 @@
   window.__turnmastersModuleReady=false;
   window.setLoading=function(title,status){var s=document.getElementById("loadingScreen");if(!s)return;s.classList.remove("hidden");document.getElementById("loadingTitle").textContent=title;document.getElementById("loadingStatus").textContent=status||"";document.getElementById("loadingNumber").classList.add("hidden");document.getElementById("loadingTrack").classList.remove("hidden");document.getElementById("loadingFoot").textContent="Einen Moment bitte.";};
   window.hideLoading=function(){var s=document.getElementById("loadingScreen");if(s)s.classList.add("hidden");};
-  window.addEventListener("error",function(e){
+  window.showStartupError=function(message){
+    var screen=document.getElementById("loadingScreen");
+    if(screen)screen.classList.add("hidden");
+    var home=document.getElementById("home");
+    if(home)home.classList.remove("hidden");
     var m=document.getElementById("message");
-    if(m)m.textContent="Ladefehler: "+(e.message||"JavaScript konnte nicht gestartet werden.")+" (Zeile "+(e.lineno||"?")+", Spalte "+(e.colno||"?")+")";
+    if(m)m.textContent=message;
+  };
+  window.addEventListener("error",function(e){
+    if(!window.__turnmastersModuleReady)window.showStartupError("Ladefehler: "+(e.message||"JavaScript konnte nicht gestartet werden.")+" (Zeile "+(e.lineno||"?")+")");
   });
   window.addEventListener("unhandledrejection",function(e){
-    var m=document.getElementById("message");
-    if(m)m.textContent="Verbindungsfehler: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unbekannter Fehler"));
+    if(!window.__turnmastersModuleReady)window.showStartupError("Verbindungsfehler: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unbekannter Fehler")));
   });
+  setTimeout(function(){
+    if(!window.__turnmastersModuleReady)window.showStartupError("Die Spielsteuerung konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden.");
+  },22000);
   document.addEventListener("click",function(e){
     var b=e.target.closest&&e.target.closest("#create");
     if(!b)return;
@@ -44,22 +53,22 @@
 <script>(async()=>{
 
 let appSdk,authSdk,firestoreSdk;
+const loadFirebaseSdk=async(base)=>{
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Zeitüberschreitung beim Laden von "+base)),9000));
+  return await Promise.race([Promise.all([
+    import(base+"firebase-app.js"),
+    import(base+"firebase-auth.js"),
+    import(base+"firebase-firestore.js")
+  ]),timeout]);
+};
 try{
-  [appSdk,authSdk,firestoreSdk]=await Promise.all([
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
-    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
-  ]);
+  [appSdk,authSdk,firestoreSdk]=await loadFirebaseSdk("https://www.gstatic.com/firebasejs/10.14.1/");
 }catch(primaryError){
   try{
-    [appSdk,authSdk,firestoreSdk]=await Promise.all([
-      import("https://esm.sh/firebase@10.14.1/app"),
-      import("https://esm.sh/firebase@10.14.1/auth"),
-      import("https://esm.sh/firebase@10.14.1/firestore")
-    ]);
+    [appSdk,authSdk,firestoreSdk]=await loadFirebaseSdk("https://esm.sh/firebase@10.14.1/");
   }catch(fallbackError){
-    const m=document.getElementById("message");
-    if(m)m.textContent="Firebase-SDK konnte nicht geladen werden. Prüfe Internetverbindung oder Browser-Sperren. Details: "+(fallbackError.message||primaryError.message);
+    const reason=fallbackError.message||primaryError.message||"Unbekannter Netzwerkfehler";
+    if(window.showStartupError)window.showStartupError("Firebase konnte nicht geladen werden: "+reason+". Bitte Internetverbindung oder Browser-Sperren prüfen.");
     throw fallbackError;
   }
 }
