@@ -30,7 +30,8 @@
   },true);
 })();
 </script>
-<script type="module">
+<script>(async()=>{
+
 let appSdk,authSdk,firestoreSdk;
 try{
   [appSdk,authSdk,firestoreSdk]=await Promise.all([
@@ -123,4 +124,5 @@ function drawBoard(){
  players.slice(0,4).forEach((p,i)=>{const pos=Math.min(27,roomData.positions?.[p.uid]||0),ang=pos/28*Math.PI*2-Math.PI/2,x=cx+Math.cos(ang)*rx+(i-1.5)*5,y=cy+Math.sin(ang)*ry+(i-1.5)*5;ctx.fillStyle=p.color||["#c84c42","#3e82c4","#e0b94e","#55a66c"][i];ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();});
 }
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
-</script></body></html>
+
+})().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});</body></html>
