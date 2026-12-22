@@ -41,9 +41,9 @@ try{
 }catch(primaryError){
   try{
     [appSdk,authSdk,firestoreSdk]=await Promise.all([
-      import("https://esm.sh/firebase@10.14.1/app?bundle"),
-      import("https://esm.sh/firebase@10.14.1/auth?bundle"),
-      import("https://esm.sh/firebase@10.14.1/firestore?bundle")
+      import("https://esm.sh/firebase@10.14.1/app"),
+      import("https://esm.sh/firebase@10.14.1/auth"),
+      import("https://esm.sh/firebase@10.14.1/firestore")
     ]);
   }catch(fallbackError){
     const m=document.getElementById("message");
