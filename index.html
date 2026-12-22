@@ -175,7 +175,8 @@ function updateGameUI(){
   $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){showCardFlash(roomData.turnMessage);playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
   $("gameWinner").textContent=roomData.winnerUid?"🏆 Gewinner: Spieler "+(players.findIndex(p=>p.uid===roomData.winnerUid)+1):"";
   if(roomData.winnerUid)showEndScreen();
-  $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid;\n  $("riskButton").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!riskBusy;
+  $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid;
+  $("riskButton").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!riskBusy;
   $("gameScore").replaceChildren();
   players.forEach((p,i)=>{const d=document.createElement("div");d.className="slot";d.textContent="Spieler "+(i+1)+(p.uid===user?.uid?" (du)":"")+" · Feld "+((roomData.positions||{})[p.uid]||0);$("gameScore").append(d)});
   drawBoard();
