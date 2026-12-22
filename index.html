@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURNMASTERS</title>
+<meta name="theme-color" content="#10151c">
+<style>
+:root{color-scheme:dark;--bg:#10151c;--panel:#1b2530;--gold:#d8b46a;--muted:#aab5c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#293747 0,#10151c 55%);color:#f4f1e9;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+main{width:min(1100px,94vw);margin:auto;padding:34px 0 60px}.brand{text-align:center;letter-spacing:.28em;color:var(--gold);font-size:clamp(12px,2vw,16px)}h1{text-align:center;font-size:clamp(38px,8vw,76px);letter-spacing:.08em;margin:12px 0 4px}.tag{text-align:center;color:var(--muted);letter-spacing:.18em;font-size:12px}
+.panel{background:linear-gradient(145deg,#202c38,#151d26);border:1px solid #53606d66;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0005;margin:28px auto;max-width:760px}
+h2{margin:0 0 18px;font-size:22px}.muted{color:var(--muted)}label{display:block;color:#c5ced6;font-size:13px;margin:14px 0 7px}input{width:100%;padding:14px;border:1px solid #53606d;border-radius:10px;background:#0f151c;color:white;font:inherit}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:11px;padding:13px 18px;background:var(--gold);color:#1b1b1b;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:#344352;color:#f4f1e9}button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.slot{border:1px solid #465563;border-radius:13px;padding:15px;background:#111922}.slot strong{display:block;margin-bottom:6px}.status{font-size:12px;color:var(--muted)}.host{color:var(--gold);font-size:11px;letter-spacing:.1em}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px}.hidden{display:none!important}
+@media(max-width:560px){main{padding-top:24px}.panel{padding:18px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<div class="brand">EIN PRIVATES FAMILIENSPIEL</div><h1>TURNMASTERS</h1><div class="tag">EVERY TURN COUNTS.</div>
+<section class="panel" id="home"><h2>Spielraum</h2><p class="muted">Erstelle einen privaten Raum oder tritt mit einem Einladungscode bei.</p>
+<label for="playerName">Dein Spielername</label><input id="playerName" maxlength="18" placeholder="Spielername">
+<div class="actions"><button id="create">Raum erstellen</button></div>
+<label for="roomCode">Raumcode</label><input id="roomCode" maxlength="12" placeholder="Code eingeben">
+<div class="actions"><button class="secondary" id="join">Beitreten</button></div>
+<p class="note">Dies ist der erste Oberflächen-Prototyp. Die Online-Räume, QR-Codes und Live-Synchronisierung werden im nächsten Schritt mit Firebase verbunden.</p></section>
+<section class="panel hidden" id="lobby"><h2>Warteraum</h2><p class="muted">Raumcode: <strong id="shownCode"></strong></p><div class="grid" id="slots"></div><div class="actions"><button class="secondary" id="ready">Bereit</button><button id="start" disabled>Spiel eröffnen (Host)</button></div><p class="note" id="lobbyNote">Warte auf weitere Spieler. Der Host kann starten, sobald alle anwesenden Spieler bereit sind.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let demoPlayers=[],isHost=false,amReady=false;
+function name(){return $('playerName').value.trim().replace(/[<>]/g,'').slice(0,18)||'Spieler'}
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function showLobby(c){$('home').classList.add('hidden');$('lobby').classList.remove('hidden');$('shownCode').textContent=c;render()}
+function render(){const root=$('slots');root.innerHTML='';for(let i=0;i<4;i++){const p=demoPlayers[i];const d=document.createElement('div');d.className='slot';d.innerHTML=p?'<strong></strong><span class="status"></span>':'<strong>Freier Platz</strong><span class="status">Wartet auf Spieler</span>';if(p){d.querySelector('strong').textContent=p.name+(p.host?' · HOST':'');d.querySelector('.status').textContent=p.ready?'Bereit':'Noch nicht bereit'}root.append(d)}$('start').disabled=!(isHost&&demoPlayers.length>=2&&demoPlayers.every(p=>p.ready));}
+$('create').onclick=()=>{isHost=true;amReady=false;demoPlayers=[{name:name(),host:true,ready:false}];showLobby(code())};
+$('join').onclick=()=>{const c=$('roomCode').value.trim();if(!c){alert('Bitte einen Raumcode eingeben.');return}alert('Die Online-Verbindung wird nach Einrichtung von Firebase aktiviert.');};
+$('ready').onclick=()=>{if(!demoPlayers.length)return;amReady=!amReady;demoPlayers[0].ready=amReady;$('ready').textContent=amReady?'Bereit ✓':'Bereit';render()};
+$('start').onclick=()=>{$('lobbyNote').textContent='Der Spielstart wird mit der Multiplayer-Verbindung aktiviert.'};
+</script></body></html>
