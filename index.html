@@ -1,32 +1,181 @@
 <!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10151c">
-<title>TURNMASTERS – Wartungsarbeiten</title>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TURNMASTERS</title><meta name="theme-color" content="#10151c">
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#f5f2ea}
-body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#34465a 0,#1a2633 42%,#0c1219 100%)}
-main{width:min(560px,100%);text-align:center;padding:42px 28px;border:1px solid #536273;border-radius:24px;background:linear-gradient(145deg,#202d3bdf,#101820f2);box-shadow:0 24px 80px #0008}
-.logo{font-size:clamp(2.2rem,10vw,4rem);font-weight:950;letter-spacing:.13em;color:#e4c27c;text-shadow:0 4px 24px #d8b46a44}
-.line{height:3px;width:76px;margin:20px auto 28px;border-radius:8px;background:#d8b46a}
-h1{font-size:clamp(1.45rem,5vw,2rem);margin:0 0 14px}
-p{font-size:1.04rem;line-height:1.65;color:#c5ced8;margin:0 auto 22px}
-.status{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #647487;border-radius:999px;color:#f2d89e;background:#ffffff09;font-size:.9rem}
-.dot{width:9px;height:9px;border-radius:50%;background:#e5b95e;box-shadow:0 0 14px #e5b95e;animation:pulse 1.5s infinite}
-small{display:block;margin-top:28px;color:#8291a1}
-@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
-</style>
-</head>
-<body>
-<main>
-<div class="logo">TURNMASTERS</div>
-<div class="line"></div>
-<h1>Wir arbeiten an einem besseren Spielerlebnis.</h1>
-<p>TURNMASTERS ist gerade wegen Updates offline. Bitte lade die Seite später erneut und warte, bis die Wartungsarbeiten abgeschlossen sind.</p>
-<div class="status"><span class="dot"></span> Updates werden vorbereitet</div>
-<small>Danke für deine Geduld.</small>
+:root{color-scheme:dark;--gold:#d8b46a;--muted:#aab5c1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#293747,#10151c 65%);color:#f4f1e9;font-family:system-ui,Arial,sans-serif;min-height:100vh}main{width:min(900px,94vw);margin:auto;padding:30px 0 60px}.brand{text-align:center;color:var(--gold);letter-spacing:.28em;font-size:12px}h1{text-align:center;font-size:clamp(38px,8vw,72px);letter-spacing:.08em;margin:10px 0}.tag{text-align:center;color:var(--muted);letter-spacing:.18em;font-size:12px}.panel{background:linear-gradient(145deg,#202c38,#151d26);border:1px solid #53606d66;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0005;margin:24px auto;max-width:700px}h2{margin:0 0 14px}label{display:block;color:#c5ced6;font-size:13px;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #53606d;border-radius:10px;background:#0f151c;color:white;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:13px 17px;background:var(--gold);color:#1b1b1b;font-weight:750;cursor:pointer}button.secondary{background:#344352;color:white}button:disabled{opacity:.4}.muted,.note{color:var(--muted)}.note{font-size:12px;line-height:1.55}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{background:#111922;border:1px solid #465563;border-radius:12px;padding:14px}.slot small{display:block;color:var(--muted);margin-top:5px}.host{color:var(--gold)}.invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px}#qr{background:white;padding:8px;border-radius:8px;width:144px;height:144px}#message{min-height:20px;color:var(--gold);font-size:13px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+#game{max-width:1000px}#board3d{width:100%;height:min(68vh,620px);min-height:360px;display:block;border-radius:14px;background:#17251f;overflow:hidden}#gameHud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;color:var(--muted)}@media(max-width:520px){#board3d{height:58vh;min-height:330px}}
+
+#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at top,#34485a,#080d13 72%);text-align:center}#loadingScreen.hidden{display:none!important}.loadingCard{width:min(440px,92vw);padding:30px 24px;border:1px solid #71809266;border-radius:20px;background:#17222ddd;box-shadow:0 24px 80px #0009}.loadingMark{font-size:12px;letter-spacing:.3em;color:var(--gold)}.loadingTitle{font-size:clamp(27px,7vw,42px);font-weight:850;letter-spacing:.08em;margin:12px 0}.loadingStatus{color:#c5ced6;min-height:24px}.loadingTrack{height:8px;background:#354352;border-radius:99px;overflow:hidden;margin:22px 0 10px}.loadingFill{height:100%;width:35%;border-radius:99px;background:var(--gold);animation:loadingMove 1.2s ease-in-out infinite alternate}.loadingNumber{font-size:clamp(64px,18vw,100px);font-weight:900;color:var(--gold);line-height:1.1;margin:18px 0}@keyframes loadingMove{from{transform:translateX(-20%);width:25%}to{transform:translateX(300%);width:45%}}
+
+.startMain{width:min(900px,94vw);padding:clamp(22px,6vh,64px) 0 34px}.startHeader{text-align:center;margin:0 auto 28px;position:relative}.startHeader:before,.startHeader:after{content:"";position:absolute;top:48%;width:min(18vw,130px);height:1px;background:linear-gradient(90deg,transparent,#d8b46a88)}.startHeader:before{right:calc(50% + 150px)}.startHeader:after{left:calc(50% + 150px);transform:rotate(180deg)}.startHeader h1{font-size:clamp(42px,10vw,76px);font-weight:950;letter-spacing:.04em;margin:12px 0 4px;text-shadow:0 8px 35px #0008}.startHeader h1 span{color:var(--gold)}.startHeader .tag{font-size:11px;letter-spacing:.32em}.startPanel{max-width:590px;text-align:center;padding:clamp(22px,5vw,38px);position:relative;overflow:hidden;border-color:#d8b46a55;background:linear-gradient(150deg,#263747f5,#131c26f7);box-shadow:0 28px 90px #0008}.startPanel:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#d8b46a0c;top:-150px;right:-100px;pointer-events:none}.heroIcon{width:76px;height:76px;border-radius:24px;margin:0 auto 17px;display:grid;place-items:center;background:linear-gradient(145deg,#e7c77f,#b88a3d);box-shadow:0 10px 35px #d8b46a33;transform:rotate(-5deg)}.heroIcon span{font-size:38px;filter:drop-shadow(0 3px 2px #0004)}.startEyebrow{font-size:10px;font-weight:800;letter-spacing:.24em;color:var(--gold);margin-bottom:9px}.startPanel h2{font-size:clamp(23px,5vw,32px);line-height:1.15;margin:0 0 10px}.startLead{color:#c0cbd5;line-height:1.55;font-size:14px;max-width:410px;margin:0 auto}.startFeatures{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:25px 0;padding:14px 0;border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16}.startFeatures div{display:flex;flex-direction:column;gap:4px}.startFeatures strong{font-size:17px;color:var(--gold);letter-spacing:.04em}.startFeatures small{font-size:10px;color:#aab5c1}.startActions{display:grid;gap:11px;margin-top:18px}.startActions button{width:100%;min-height:54px;font-size:15px;border-radius:13px;transition:transform .16s ease,filter .16s ease}.startActions button:active{transform:scale(.985)}.startActions button:first-child{box-shadow:0 8px 25px #d8b46a30}.startActions button span{font-size:18px;margin-right:7px}.startActions button.secondary{background:#34485a;border:1px solid #657789;color:#f4f1e9}.startNote{margin-top:19px}.startFooter{text-align:center;color:#71808e;font-size:9px;letter-spacing:.24em;padding:8px}.startFooter span{color:var(--gold);padding:0 7px}@media(max-width:520px){.startMain{padding-top:30px}.startHeader:before,.startHeader:after{display:none}.startPanel{margin:18px auto}.startFeatures{margin:20px 0}.startActions button{min-height:56px}}
+ .musicControl{position:fixed;right:14px;top:14px;z-index:10000;background:#263747;border:1px solid #d8b46a88;color:#f4f1e9;padding:10px 13px;border-radius:999px;font-size:12px;box-shadow:0 6px 24px #0007}#qr{width:180px;height:180px;image-rendering:pixelated}.invite{gap:20px}
+\n#cardFlash{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:24px;background:#05090dcc;opacity:0;pointer-events:none;transition:opacity .18s ease}#cardFlash.show{opacity:1}#cardFlash .cardFlashInner{width:min(360px,90vw);padding:30px 22px;text-align:center;border:2px solid #d8b46a;border-radius:22px;background:linear-gradient(145deg,#34485a,#151d26);box-shadow:0 0 55px #d8b46a55;transform:scale(.75);transition:transform .22s ease}#cardFlash.show .cardFlashInner{transform:scale(1)}#cardFlashIcon{font-size:58px}#cardFlashTitle{font-size:25px;font-weight:900;color:#e8c879;margin:10px 0}#cardFlashText{color:#f4f1e9;font-size:16px}\n#scanner{text-align:center;margin-top:14px}.scanViewport{position:relative;width:min(100%,420px);margin:12px auto;border-radius:14px;overflow:hidden;background:#05090d;aspect-ratio:4/3;border:1px solid #d8b46a66}.scanViewport video{width:100%;height:100%;object-fit:cover;display:block}.scanFrame{position:absolute;inset:17%;border:3px solid #e8c879;border-radius:18px;box-shadow:0 0 0 999px #0005,inset 0 0 22px #0005;pointer-events:none}.scanFrame:after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#e8c879;box-shadow:0 0 12px #e8c879;animation:scanLine 1.8s ease-in-out infinite alternate}@keyframes scanLine{from{transform:translateY(-42px)}to{transform:translateY(42px)}}\n
+#maintenanceScreen{position:fixed;inset:0;z-index:100000;display:none;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,#34465a 0,#1a2633 42%,#0c1219 100%);color:#f5f2ea;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+#maintenanceScreen.active{display:grid}
+#maintenanceScreen .maintenanceCard{width:min(560px,100%);padding:42px 28px;border:1px solid #536273;border-radius:24px;background:linear-gradient(145deg,#202d3bdf,#101820f2);box-shadow:0 24px 80px #0008}
+#maintenanceScreen .maintenanceLogo{font-size:clamp(2.2rem,10vw,4rem);font-weight:950;letter-spacing:.13em;color:#e4c27c}
+#maintenanceScreen .maintenanceLine{height:3px;width:76px;margin:20px auto 28px;border-radius:8px;background:#d8b46a}
+#maintenanceScreen h2{font-size:clamp(1.45rem,5vw,2rem);margin:0 0 14px}
+#maintenanceScreen p{font-size:1.04rem;line-height:1.65;color:#d4dce4;margin:10px 0}
+#maintenanceScreen .maintenanceHint{margin-top:24px;color:#e4c27c;font-size:.92rem}
+</style></head><body><div id="maintenanceScreen" role="status" aria-live="polite"><div class="maintenanceCard"><div class="maintenanceLogo">TURNMASTERS</div><div class="maintenanceLine"></div><h2>Wir arbeiten an einem besseren Spielerlebnis.</h2><p>Die Seite ist vorübergehend offline.</p><p id="maintenanceMessage">Seite neuladen und warten und später wieder neuladen. Danke.</p><div class="maintenanceHint">Bitte später erneut vorbeischauen.</div></div></div><button id="musicToggle" class="musicControl" type="button">♫ Musik starten</button><div id="cardFlash" aria-live="polite"><div class="cardFlashInner"><div id="cardFlashIcon">🃏</div><div id="cardFlashTitle">AKTIONSKARTE</div><div id="cardFlashText"></div></div></div><div id="loadingScreen"><div class="loadingCard"><div class="loadingMark">TURNMASTERS</div><div class="loadingTitle" id="loadingTitle">SPIEL WIRD GELADEN</div><div class="loadingStatus" id="loadingStatus">Bitte warten …</div><div class="loadingNumber hidden" id="loadingNumber">5</div><div class="loadingTrack" id="loadingTrack"><div class="loadingFill"></div></div><div class="note" id="loadingFoot">Einen Moment bitte.</div></div></div><main class="startMain"><header class="startHeader"><div class="brand">DAS PRIVATE FAMILIENSPIEL</div><h1>TURN<span>MASTERS</span></h1><div class="tag">JEDER ZUG ZÄHLT.</div></header>
+<section class="panel startPanel" id="home"><div class="heroIcon" aria-hidden="true"><span>🎲</span></div><div class="startEyebrow">DEIN SPIEL. DEINE RUNDE.</div><h2>Bereit für die nächste Runde?</h2><p class="startLead">Erstelle einen privaten Spielraum und spiele gemeinsam mit Familie und Freunden.</p><div class="startFeatures"><div><strong>2–4</strong><small>Spieler</small></div><div><strong>LIVE</strong><small>Gemeinsam spielen</small></div><div><strong>QR</strong><small>Schnell beitreten</small></div></div><div class="startActions"><button id="create"><span>＋</span> Raum erstellen</button><button class="secondary" id="scan"><span>▦</span> Mit QR-Code beitreten</button></div><div id="scanner" class="hidden"><p id="scanHint" class="note">QR-Code mittig in den markierten Rahmen halten. Er wird automatisch erkannt.</p><div class="scanViewport"><video id="camera" playsinline></video><div class="scanFrame"><i></i></div></div><p id="scanStatus" class="note">Scanner wird vorbereitet …</p><button class="secondary" id="stopScan">Scanner schließen</button></div><p id="message"></p><p class="note startNote">Spielernamen werden automatisch vergeben. Keine Registrierung erforderlich.</p></section><footer class="startFooter">TURNMASTERS <span>•</span> EVERY TURN COUNTS</footer>
+<section class="panel hidden" id="lobby"><h2>Warteraum</h2><p class="muted">Raumcode: <strong id="shownCode"></strong></p><div class="grid" id="slots"></div><p class="note">Deine Spielfarbe:</p><div class="actions" id="colorChoices"></div><div class="invite"><img id="qr" alt="QR-Code zum Beitreten"><div><strong>Mit dem Handy scannen</strong><p class="note">Der QR-Code öffnet TURNMASTERS mit diesem Raumcode.</p><button class="secondary" id="copy">Code kopieren</button></div></div><div class="actions"><button class="secondary" id="ready">Bereit</button><button id="start" disabled>Spiel eröffnen (Host)</button></div><p id="lobbyMessage" class="note"></p><p class="note" id="lobbyNote">Der Host kann starten, sobald mindestens zwei Spieler im Raum sind und alle bereit sind.</p></section>
+<section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span></div><div class="grid" id="gameScore"></div><canvas id="board3d"></canvas><div class="actions"><button id="rollDice">Würfeln</button><button class="secondary" id="backMenu">Zurück zum Menü</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><p class="note" id="gameWinner"></p></section>
 </main>
-</body>
-</html>
+<script>
+(function(){
+  window.__turnmastersModuleReady=false;
+  window.setLoading=function(title,status){var s=document.getElementById("loadingScreen");if(!s)return;s.classList.remove("hidden");document.getElementById("loadingTitle").textContent=title;document.getElementById("loadingStatus").textContent=status||"";document.getElementById("loadingNumber").classList.add("hidden");document.getElementById("loadingTrack").classList.remove("hidden");document.getElementById("loadingFoot").textContent="Einen Moment bitte.";};
+  window.hideLoading=function(){var s=document.getElementById("loadingScreen");if(s)s.classList.add("hidden");};
+  window.addEventListener("error",function(e){
+    var m=document.getElementById("message");
+    if(m)m.textContent="Ladefehler: "+(e.message||"JavaScript konnte nicht gestartet werden.")+" (Zeile "+(e.lineno||"?")+", Spalte "+(e.colno||"?")+")";
+  });
+  window.addEventListener("unhandledrejection",function(e){
+    var m=document.getElementById("message");
+    if(m)m.textContent="Verbindungsfehler: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"Unbekannter Fehler"));
+  });
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("#create");
+    if(!b)return;
+    setTimeout(function(){
+      if(!window.__turnmastersModuleReady){
+        var m=document.getElementById("message");
+        if(m)m.textContent="Die Spielsteuerung wurde nicht geladen. Bitte Seite neu laden. Falls es bleibt, blockiert der Browser möglicherweise Firebase (www.gstatic.com).";
+      }
+    },15000);
+  },true);
+})();
+</script>
+<script>(async()=>{
+
+let appSdk,authSdk,firestoreSdk;
+try{
+  [appSdk,authSdk,firestoreSdk]=await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+}catch(primaryError){
+  try{
+    [appSdk,authSdk,firestoreSdk]=await Promise.all([
+      import("https://esm.sh/firebase@10.14.1/app"),
+      import("https://esm.sh/firebase@10.14.1/auth"),
+      import("https://esm.sh/firebase@10.14.1/firestore")
+    ]);
+  }catch(fallbackError){
+    const m=document.getElementById("message");
+    if(m)m.textContent="Firebase-SDK konnte nicht geladen werden. Prüfe Internetverbindung oder Browser-Sperren. Details: "+(fallbackError.message||primaryError.message);
+    throw fallbackError;
+  }
+}
+const {initializeApp}=appSdk;
+const {getAuth,signInAnonymously,onAuthStateChanged}=authSdk;
+const {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction}=firestoreSdk;
+const firebaseConfig={apiKey:"AIzaSyC_wHh1MMevahi0x8gh-0lqp13-xqqfIP4",authDomain:"turnmasters.firebaseapp.com",projectId:"turnmasters",storageBucket:"turnmasters.firebasestorage.app",messagingSenderId:"298437953386",appId:"1:298437953386:web:51e8fd5f272a300f998713",measurementId:"G-RTHMLHX91V"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
+const say=t=>{const target=$("home").classList.contains("hidden")?$("lobbyMessage"):$("message");if(target)target.textContent=t;};const palette={Rot:"#c84c42",Blau:"#3e82c4",Gelb:"#e0b94e",Grün:"#55a66c"};let cameraStream=null,scanFrame=0;
+let musicCtx=null,musicTimer=null,musicStep=0,musicMuted=true,musicMaster=null;
+const musicNotes=[196,246.94,293.66,392,293.66,246.94,220,261.63,329.63,440,329.63,261.63,174.61,220,261.63,349.23];
+function musicBeat(){if(!musicCtx||musicMuted||!musicMaster)return;const now=musicCtx.currentTime,n=musicNotes[musicStep%musicNotes.length];[[n,0.24,0.34],[n*1.5,0.075,0.22],[n/2,0.12,0.48]].forEach(([freq,vol,dur],i)=>{const o=musicCtx.createOscillator(),g=musicCtx.createGain();o.type=i===1?"triangle":"sine";o.frequency.value=freq;g.gain.setValueAtTime(0.0001,now);g.gain.exponentialRampToValueAtTime(vol,now+0.035);g.gain.exponentialRampToValueAtTime(0.0001,now+dur);o.connect(g);g.connect(musicMaster);o.start(now);o.stop(now+dur+0.04)});musicStep++}
+async function startMusic(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Dieser Browser unterstützt keine Web-Audio-Musik.");if(!musicCtx){musicCtx=new AC();musicMaster=musicCtx.createGain();musicMaster.gain.value=0.55;musicMaster.connect(musicCtx.destination)}if(musicCtx.state!=="running")await musicCtx.resume();if(musicCtx.state!=="running")throw Error("Audio konnte nicht aktiviert werden. Tippe erneut auf Musik starten.");musicMuted=false;if(!musicTimer){musicBeat();musicTimer=setInterval(musicBeat,390)}$("musicToggle").textContent="♫ Musik: AN"}catch(e){$("musicToggle").textContent="♫ Musik erneut starten";$("message").textContent=e.message||"Musik konnte nicht gestartet werden."}}
+function stopMusic(){musicMuted=true;if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(musicCtx&&musicMaster)musicMaster.gain.setTargetAtTime(0,musicCtx.currentTime,0.04);$("musicToggle").textContent="♫ Musik: AUS"}
+$("musicToggle").onclick=async()=>{if(musicMuted||!musicTimer){if(musicCtx&&musicMaster)musicMaster.gain.setTargetAtTime(0.55,musicCtx.currentTime,0.04);await startMusic()}else stopMusic()};
+
+function makeCode(){return Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b%32]).join("")}
+function lobbyUrl(code,token){const u=new URL(location.href);u.searchParams.set("room",code);u.searchParams.set("token",token||"");return u.toString()}
+function updateQr(){if(!roomId||!roomData?.qrToken)return;const data=lobbyUrl(roomId,roomData.qrToken);$("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&color=10151c&bgcolor=ffffff&data="+encodeURIComponent(data)}
+function draw(){const root=$("slots");root.replaceChildren();for(let i=0;i<4;i++){const p=players[i],el=document.createElement("div");el.className="slot";const strong=document.createElement("strong"),small=document.createElement("small");strong.textContent=p?("Spieler "+(i+1)+(p.uid===user?.uid?" (du)":"")+(p.uid===roomData?.hostUid?" · HOST":"")):"Freier Platz";small.textContent=p?(p.ready?"Bereit":"Wartet"):"Noch frei";el.append(strong,small);root.append(el)}const mine=players.find(p=>p.uid===user?.uid);const colorArea=$("colorChoices");if(colorArea){colorArea.replaceChildren();for(const [label,color] of Object.entries(palette)){const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=label;b.style.border=mine?.color===color?"3px solid white":"2px solid transparent";b.onclick=async()=>{try{await updateDoc(doc(db,"rooms",roomId,"players",user.uid),{color})}catch(e){say(e.message)}};colorArea.append(b)}}$("ready").disabled=!mine||roomData?.state!=="waiting";$("ready").textContent=mine?.ready?"Bereit ✓":"Bereit";$("start").disabled=!(roomData?.hostUid===user?.uid&&players.length>=2&&players.every(p=>p.ready)&&roomData?.state==="waiting");if(roomData?.state==="countdown"||roomData?.state==="starting"){ $("lobbyNote").textContent="Das Spiel wird vorbereitet …"; showGame(); }}
+async function enter(code,token){roomId=code.toUpperCase();const ref=doc(db,"rooms",roomId),snap=await getDoc(ref);if(!snap.exists())throw Error("Dieser Raum existiert nicht.");const data=snap.data();if(data.qrToken&&token!==data.qrToken)throw Error("Dieser QR-Code ist abgelaufen. Bitte den aktuellen Code scannen.");if(data.state!=="waiting")throw Error("Diese Runde hat bereits begonnen.");const pRef=doc(db,"rooms",roomId,"players",user.uid),pSnap=await getDoc(pRef);if(!pSnap.exists()){const existing=await getDoc(ref);if((existing.data().playerCount||0)>=4)throw Error("Der Raum ist voll.");await runTransaction(db,async tx=>{const fresh=await tx.get(ref);if(!fresh.exists()||fresh.data().state!=="waiting"||(fresh.data().playerCount||0)>=4)throw Error("Der Raum ist nicht mehr verfügbar.");tx.set(pRef,{uid:user.uid,name:"Spieler "+((fresh.data().playerCount||1)+1),color:palette.Rot,ready:false,joinedAt:serverTimestamp()});tx.update(ref,{playerCount:(fresh.data().playerCount||0)+1});});}roomData=(await getDoc(ref)).data();$("home").classList.add("hidden");$("lobby").classList.remove("hidden");$("shownCode").textContent=roomId;updateQr();if(roomUnsub)roomUnsub();roomUnsub=onSnapshot(ref,s=>{if(!s.exists()){say("Der Raum wurde geschlossen.");return}roomData=s.data();updateQr();if(roomData.state==="countdown"||roomData.state==="starting")showGame();if(roomData.state==="finished")showGame();updateGameUI();});if(playerUnsub)playerUnsub();playerUnsub=onSnapshot(collection(db,"rooms",roomId,"players"),s=>{players=s.docs.map(d=>d.data()).sort((a,b)=>(a.joinedAt?.seconds||0)-(b.joinedAt?.seconds||0));draw();updateGameUI();});}
+
+let scannerBusy=false,scannerLast=0,scannerCanvas=null,scannerContext=null,jsQRScanner=null;
+async function stopScanner(){scannerBusy=false;if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$("camera").pause();$("camera").srcObject=null;$("scanner").classList.add("hidden");$("scan").disabled=false;$("scan").textContent="▦ Mit QR-Code beitreten"}
+async function loadQrFallback(){if(window.jsQR)return window.jsQR;const urls=["https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js","https://unpkg.com/jsqr@1.4.0/dist/jsQR.js","https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"];let last;for(const url of urls){try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=url;script.onload=resolve;script.onerror=()=>reject(Error("Laden fehlgeschlagen: "+url));document.head.appendChild(script)});if(window.jsQR)return window.jsQR}catch(e){last=e}}throw Error("QR-Erkennung konnte von keinem Anbieter geladen werden. Prüfe Internetverbindung oder Inhaltsblocker. "+(last?.message||""))}
+function parseScannedQr(raw){let code=String(raw||"").trim(),token=null;try{const u=new URL(code,location.href);if(u.searchParams.has("room")){token=u.searchParams.get("token");code=u.searchParams.get("room")}else if(u.searchParams.has("code")){token=u.searchParams.get("token");code=u.searchParams.get("code")}}catch{}code=code.trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(code))throw Error("QR-Code erkannt, aber der Inhalt ist kein gültiger TURNMASTERS-Raumcode.");return {code,token}}
+$("scan").onclick=async()=>{if(scannerBusy)return;scannerBusy=true;const btn=$("scan");btn.disabled=true;btn.textContent="Scanner startet …";$("scanner").classList.remove("hidden");$("scanStatus").textContent="Lade QR-Erkennung …";try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Kamera nicht verfügbar. TURNMASTERS muss über HTTPS geöffnet werden.");jsQRScanner=await loadQrFallback();cameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});const video=$("camera");video.setAttribute("playsinline","");video.muted=true;video.srcObject=cameraStream;await video.play();const track=cameraStream.getVideoTracks()[0];try{const caps=track.getCapabilities?.()||{};const advanced={};if(caps.focusMode?.includes("continuous"))advanced.focusMode="continuous";if(caps.zoom)advanced.zoom=Math.min(caps.zoom.max,Math.max(caps.zoom.min,2));if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]})}catch{}scannerCanvas=document.createElement("canvas");scannerContext=scannerCanvas.getContext("2d",{willReadFrequently:true});if(!scannerContext)throw Error("Das Kamerabild kann nicht ausgewertet werden.");btn.textContent="QR-Code wird gesucht …";$("scanStatus").textContent="Kamera aktiv. Halte den vollständigen QR-Code ruhig und gut beleuchtet in die Mitte.";let busy=false,lastStatus=0;const scan=()=>{if(!scannerBusy||!cameraStream)return;if(!busy&&video.readyState>=HTMLMediaElement.HAVE_CURRENT_DATA&&video.videoWidth>0&&performance.now()-scannerLast>140){scannerLast=performance.now();busy=true;try{const scale=Math.min(1,960/video.videoWidth);scannerCanvas.width=Math.max(1,Math.round(video.videoWidth*scale));scannerCanvas.height=Math.max(1,Math.round(video.videoHeight*scale));scannerContext.drawImage(video,0,0,scannerCanvas.width,scannerCanvas.height);const frame=scannerContext.getImageData(0,0,scannerCanvas.width,scannerCanvas.height);const result=jsQRScanner(frame.data,frame.width,frame.height,{inversionAttempts:"attemptBoth"});if(result?.data){const parsed=parseScannedQr(result.data);$("scanStatus").textContent="QR-Code erkannt. Verbinde mit dem Raum …";scannerBusy=false;stopScanner().then(()=>{if(!user)throw Error("Firebase-Anmeldung läuft noch. Bitte erneut versuchen.");return enter(parsed.code,parsed.token)}).catch(e=>say("QR-Beitritt fehlgeschlagen: "+e.message));return}if(performance.now()-lastStatus>2500){$("scanStatus").textContent="Suche aktiv – QR-Code vollständig in den Rahmen halten, näher herangehen und Spiegelungen vermeiden.";lastStatus=performance.now()}}catch(e){$("scanStatus").textContent=e.message||"QR-Code konnte nicht gelesen werden."}finally{busy=false}}scanFrame=requestAnimationFrame(scan)};scan()}catch(e){scannerBusy=false;if(scanFrame)cancelAnimationFrame(scanFrame);scanFrame=0;if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}$("camera").srcObject=null;$("scan").disabled=false;$("scan").textContent="Erneut versuchen";$("scanner").classList.remove("hidden");$("scanStatus").textContent="Scanner-Fehler: "+(e.message||"Unbekannter Fehler");say("Scanner-Fehler: "+(e.message||"Unbekannter Fehler"))}};
+$("stopScan").onclick=stopScanner;
+
+let maintenanceUnsub=null;\nonAuthStateChanged(auth,async u=>{if(u){user=u;resolveAuthReady(u);if(!maintenanceUnsub){maintenanceUnsub=onSnapshot(doc(db,"settings","maintenance"),snap=>{const data=snap.exists()?snap.data():{};const screen=document.getElementById("maintenanceScreen");const msg=document.getElementById("maintenanceMessage");if(screen)screen.classList.toggle("active",data.enabled===true);if(msg&&typeof data.message==="string"&&data.message.trim())msg.textContent=data.message;},error=>{console.warn("Wartungsstatus konnte nicht geladen werden:",error);});}const params=new URLSearchParams(location.search),c=params.get("room"),token=params.get("token");if(c){try{await enter(c,token)}catch(e){say("Beitreten fehlgeschlagen: "+e.message)}}}else{try{await signInAnonymously(auth)}catch(e){say("Firebase-Anmeldung fehlgeschlagen: "+e.message)}}});
+$("create").onclick=async()=>{const btn=$("create");btn.disabled=true;btn.textContent="Raum wird erstellt …";window.setLoading("RAUM WIRD ERSTELLT","Verbinde mit Firebase …");say("Verbinde mit Firebase …");try{if(!user)await Promise.race([authReady,new Promise((_,reject)=>setTimeout(()=>reject(Error("Firebase-Anmeldung dauert zu lange. Bitte Seite neu laden.")),12000))]);if(!user)throw Error("Firebase-Anmeldung fehlgeschlagen. Bitte Seite neu laden.");let code=makeCode();while((await getDoc(doc(db,"rooms",code))).exists())code=makeCode();roomId=code;const newQrToken=makeCode();document.getElementById("loadingStatus").textContent="Erstelle privaten Spielraum …";await setDoc(doc(db,"rooms",code),{hostUid:user.uid,state:"waiting",playerCount:1,qrToken:newQrToken,createdAt:serverTimestamp()});document.getElementById("loadingStatus").textContent="Spieler wird hinzugefügt …";document.getElementById("loadingStatus").textContent="Spieler wird hinzugefügt …";await setDoc(doc(db,"rooms",code,"players",user.uid),{uid:user.uid,name:"Spieler 1",color:palette.Rot,ready:false,joinedAt:serverTimestamp()});document.getElementById("loadingStatus").textContent="Warteraum wird geöffnet …";document.getElementById("loadingStatus").textContent="Warteraum wird geöffnet …";await enter(code,newQrToken);say("Lobby erstellt. Du bist Spieler 1.");}catch(e){say("Lobby konnte nicht erstellt werden: "+(e.code?e.code+" – ":"")+e.message);}finally{window.hideLoading();btn.disabled=false;btn.textContent="Raum erstellen";}};
+
+$("ready").onclick=async()=>{try{const p=players.find(x=>x.uid===user.uid);if(!p)return;await updateDoc(doc(db,"rooms",roomId,"players",user.uid),{ready:!p.ready})}catch(e){say(e.message)}};
+$("start").onclick=async()=>{const btn=$("start");btn.disabled=true;try{await runTransaction(db,async tx=>{const r=doc(db,"rooms",roomId),s=await tx.get(r);if(!s.exists()||s.data().hostUid!==user.uid||s.data().state!=="waiting")throw Error("Nur der Host kann starten.");const pRef=doc(db,"rooms",roomId,"players",user.uid),ps=await tx.get(pRef);if(!ps.exists())throw Error("Spieler nicht gefunden.");if(players.length<2||!players.every(p=>p.ready))throw Error("Alle Spieler müssen bereit sein.");tx.update(r,{state:"countdown",countdownEndsAt:Date.now()+5000,startedAt:serverTimestamp(),turnIndex:0,turnUid:players[0].uid,positions:Object.fromEntries(players.map(p=>[p.uid,0])),lastRoll:0,lastRollBy:"",turnMessage:"Spiel gestartet – Spieler 1 ist am Zug.",winnerUid:"",qrToken:makeCode()})});say("Der Host hat das Spiel eröffnet.")}catch(e){say((e.code?e.code+" – ":"")+e.message);btn.disabled=false}};
+
+let gameStarted=false,countdownTimer=null,countdownTarget=0;
+function showGame(){
+  $("lobby").classList.add("hidden");$("game").classList.remove("hidden");
+  if(!gameStarted)initBoard3D();
+  if(roomData?.state==="countdown")startCountdown(roomData.countdownEndsAt||Date.now()+5000);
+  updateGameUI();
+}
+function startCountdown(endAt){
+  if(countdownTimer)clearInterval(countdownTimer);countdownTarget=endAt;
+  const overlay=$("loadingScreen");overlay.classList.remove("hidden");$("loadingTitle").textContent="GLEICH GEHT’S LOS";$("loadingStatus").textContent="Das Spiel startet in …";$("loadingTrack").classList.add("hidden");$("loadingNumber").classList.remove("hidden");$("loadingFoot").textContent="Macht euch bereit!";
+  const tick=()=>{const left=Math.max(0,Math.ceil((countdownTarget-Date.now())/1000));$("loadingNumber").textContent=String(left);if(left<=0){clearInterval(countdownTimer);countdownTimer=null;window.hideLoading();if(roomData?.hostUid===user?.uid&&roomData?.state==="countdown")updateDoc(doc(db,"rooms",roomId),{state:"starting",turnMessage:"Los geht’s! Spieler 1 ist am Zug."}).catch(e=>{$("gameMessage").textContent=e.message});}};tick();countdownTimer=setInterval(tick,100);
+}
+let lastShownCardMessage="";let cardFlashTimer=null;function showCardFlash(message){const match=message.match(/🃏\s*([^!]+)!\s*([^.]*(?:\+\d+|−\d+|Positionen|getauscht|Felder)[^.]*)/);const name=match?match[1].trim():"Aktionskarte";const detail=match?match[2].trim():message;const el=$("cardFlash");if(!el)return;$("cardFlashTitle").textContent=name.toUpperCase();$("cardFlashText").textContent=detail;$("cardFlashIcon").textContent=name==="Turbo-Karte"?"🚀":"🃏";el.classList.add("show");if(cardFlashTimer)clearTimeout(cardFlashTimer);cardFlashTimer=setTimeout(()=>el.classList.remove("show"),1900)}
+function updateGameUI(){
+  if(!$("game")||$("game").classList.contains("hidden")||!roomData)return;
+  const idx=roomData.turnIndex||0,active=players[idx],mine=active?.uid===user?.uid;
+  $("turnInfo").textContent=roomData.state==="finished"?"Spiel beendet":active?("Am Zug: Spieler "+(idx+1)):"Warte auf Spieler …";
+  $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
+  $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏"))showCardFlash(roomData.turnMessage)}
+  $("gameWinner").textContent=roomData.winnerUid?"🏆 Gewinner: Spieler "+(players.findIndex(p=>p.uid===roomData.winnerUid)+1):"";
+  $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid;
+  $("gameScore").replaceChildren();
+  players.forEach((p,i)=>{const d=document.createElement("div");d.className="slot";d.textContent="Spieler "+(i+1)+(p.uid===user?.uid?" (du)":"")+" · Feld "+((roomData.positions||{})[p.uid]||0);$("gameScore").append(d)});
+  drawBoard();
+}
+$("rollDice").onclick=async()=>{
+  $("rollDice").disabled=true;
+  try{
+    await runTransaction(db,async tx=>{
+      const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
+      if(!snap.exists())throw Error("Spielraum nicht gefunden.");
+      const data=snap.data(),idx=data.turnIndex||0,active=players[idx];
+      if(data.state!=="starting"||!active||active.uid!==user.uid||data.turnUid!==user.uid)throw Error("Du bist gerade nicht an der Reihe.");
+      const roll=crypto.getRandomValues(new Uint32Array(1))[0]%6+1;
+      const positions={...(data.positions||{})},old=positions[user.uid]||0;
+      let next=Math.min(48,old+roll),event="Du bist "+roll+" Felder vorgerückt.";
+      const cardFields=[4,8,13,17,22,26,31,35,40,44];
+      const eventFields=[6,12,19,25,33,39,46];
+      if(next>=48){next=48;event+=" Ziel erreicht!";}
+      else if(cardFields.includes(next)){
+        const cards=[
+          {name:"Glückskarte",run:()=>{next=Math.min(48,next+3);}},
+          {name:"Pechkarte",run:()=>{next=Math.max(0,next-2);}},
+          {name:"Tauschkarte",run:()=>{const others=players.filter(p=>p.uid!==user.uid);if(others.length){const target=others[Math.floor(Math.random()*others.length)];const v=positions[target.uid]||0;positions[target.uid]=old;next=v;}}},
+          {name:"Schutzkarte",run:()=>{next=Math.min(48,next+1);}},
+          {name:"Jokerkarte",run:()=>{next=Math.min(48,next+2);}},
+          {name:"Turbo-Karte",run:()=>{next=Math.min(48,next+10);}}
+        ];
+        const card=cards[Math.floor(Math.random()*cards.length)];card.run();event+=" 🃏 "+card.name+"! "+({Glückskarte:"+3 Felder.",Pechkarte:"−2 Felder.",Tauschkarte:"Positionen getauscht.",Schutzkarte:"Schutzbonus: +1 Feld.",Jokerkarte:"Joker: +2 Felder.","Turbo-Karte":"Turbo: +10 Felder!"}[card.name]);
+      }else if(eventFields.includes(next)){
+        const events=[()=>{next=Math.min(48,next+2);event+=" 🍀 Zufallsereignis: Rückenwind, +2 Felder!";},()=>{next=Math.max(0,next-2);event+=" 🌪️ Zufallsereignis: Gegenwind, −2 Felder!";},()=>{event+=" ✨ Zufallsereignis: Glück gehabt – keine Änderung!";}];
+        events[Math.floor(Math.random()*events.length)]();
+      }
+      positions[user.uid]=next;
+      const winner=next>=48?user.uid:"";
+      const nextIndex=(idx+1)%players.length;
+      tx.update(ref,{positions,lastRoll:roll,lastRollBy:user.uid,turnIndex:nextIndex,turnUid:winner?user.uid:players[nextIndex].uid,turnMessage:"Spieler "+(idx+1)+": "+event, winnerUid:winner||""});
+    });
+  }catch(e){$("gameMessage").textContent=e.message}
+};
+function initBoard3D(){gameStarted=true;drawBoard();window.addEventListener("resize",drawBoard);}
+function drawBoard(){
+ const canvas=$("board3d");if(!canvas||!roomData)return;
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(280,rect.width),h=Math.max(380,rect.height);
+ canvas.width=w*dpr;canvas.height=h*dpr;const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle="#17251f";ctx.fillRect(0,0,w,h);
+ const cols=8,rows=6,margin=18,gap=5,tileW=(w-2*margin-gap*(cols-1))/cols,tileH=(h-2*margin-gap*(rows-1))/rows,points=[];
+ for(let n=0;n<48;n++){const row=Math.floor(n/cols),col=row%2===0?n%cols:cols-1-(n%cols);points.push({x:margin+col*(tileW+gap)+tileW/2,y:margin+row*(tileH+gap)+tileH/2});}
+ const cards=[4,8,13,17,22,26,31,35,40,44],events=[6,12,19,25,33,39,46];
+ for(let i=0;i<48;i++){const p=points[i],card=cards.includes(i+1),event=events.includes(i+1);ctx.fillStyle=i===47?"#d8b46a":card?"#8058a8":event?"#3b8290":i%2?"#eee1c5":"#d8c49b";ctx.beginPath();ctx.roundRect(p.x-tileW/2,p.y-tileH/2,tileW,tileH,Math.min(8,tileW/5));ctx.fill();ctx.fillStyle="#17212b";ctx.font="bold "+Math.max(8,Math.min(12,tileW*.28))+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(i===47?"🏁":card?"🃏":event?"⚡":String(i+1),p.x,p.y);}
+ ctx.fillStyle="#f4f1e9";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText("START",w/2,h-7);
+ players.slice(0,4).forEach((p,i)=>{const pos=Math.max(0,Math.min(47,(roomData.positions||{})[p.uid]||0)),pt=points[pos];ctx.fillStyle=p.color||["#c84c42","#3e82c4","#e0b94e","#55a66c"][i];ctx.beginPath();ctx.arc(pt.x+(i-1.5)*3,pt.y+(i-1.5)*3,Math.max(5,Math.min(9,tileW*.22)),0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();});
+}
+$("backMenu").onclick=()=>{if(!confirm("Zurück zum Menü? Du verlässt die aktuelle Partie auf diesem Gerät."))return;if(roomUnsub)roomUnsub();if(playerUnsub)playerUnsub();roomUnsub=null;playerUnsub=null;roomId=null;roomData=null;players=[];gameStarted=false;history.replaceState(null,"",location.pathname);if(countdownTimer)clearInterval(countdownTimer);window.hideLoading();$("game").classList.add("hidden");$("lobby").classList.add("hidden");$("home").classList.remove("hidden");$("message").textContent="Du bist zurück im Menü.";};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
+
+})().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});</script></body></html>
