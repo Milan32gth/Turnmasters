@@ -33,10 +33,10 @@ setTimeout(function(){
 },7000);
 </script>
 <script type="module">
-let THREE;
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+let THREE;
 const firebaseConfig={apiKey:"AIzaSyC_wHh1MMevahi0x8gh-0lqp13-xqqfIP4",authDomain:"turnmasters.firebaseapp.com",projectId:"turnmasters",storageBucket:"turnmasters.firebasestorage.app",messagingSenderId:"298437953386",appId:"1:298437953386:web:51e8fd5f272a300f998713",measurementId:"G-RTHMLHX91V"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,unsubscribePlayerList=null,myReady=false,creatingRoom=false;
 const say=t=>{if($("message"))$("message").textContent=t;if($("homeMessage"))$("homeMessage").textContent=t;};const colorHex={red:0xc84c42,blue:0x3e82c4,yellow:0xe0b94e,green:0x55a66c};
