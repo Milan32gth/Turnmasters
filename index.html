@@ -105,7 +105,8 @@ function startCountdown(endAt){
   const overlay=$("loadingScreen");overlay.classList.remove("hidden");$("loadingTitle").textContent="GLEICH GEHT’S LOS";$("loadingStatus").textContent="Das Spiel startet in …";$("loadingTrack").classList.add("hidden");$("loadingNumber").classList.remove("hidden");$("loadingFoot").textContent="Macht euch bereit!";
   const tick=()=>{const left=Math.max(0,Math.ceil((countdownTarget-Date.now())/1000));$("loadingNumber").textContent=String(left);if(left<=0){clearInterval(countdownTimer);countdownTimer=null;window.hideLoading();if(roomData?.hostUid===user?.uid&&roomData?.state==="countdown")updateDoc(doc(db,"rooms",roomId),{state:"starting",turnMessage:"Los geht’s! Spieler 1 ist am Zug."}).catch(e=>{$("gameMessage").textContent=e.message});}};tick();countdownTimer=setInterval(tick,100);
 }
-let lastShownCardMessage="";let cardFlashTimer=null;function showCardFlash(message){const match=message.match(/🃏\s*([^!]+)!\s*([^.]*(?:\+\d+|−\d+|Positionen|getauscht|Felder)[^.]*)/);const name=match?match[1].trim():"Aktionskarte";const detail=match?match[2].trim():message;const el=$("cardFlash");if(!el)return;$("cardFlashTitle").textContent=name.toUpperCase();$("cardFlashText").textContent=detail;$("cardFlashIcon").textContent=name==="Turbo-Karte"?"🚀":"🃏";el.classList.add("show");if(cardFlashTimer)clearTimeout(cardFlashTimer);cardFlashTimer=setTimeout(()=>el.classList.remove("show"),1900)}\nfunction updateGameUI(){
+let lastShownCardMessage="";let cardFlashTimer=null;function showCardFlash(message){const match=message.match(/🃏\s*([^!]+)!\s*([^.]*(?:\+\d+|−\d+|Positionen|getauscht|Felder)[^.]*)/);const name=match?match[1].trim():"Aktionskarte";const detail=match?match[2].trim():message;const el=$("cardFlash");if(!el)return;$("cardFlashTitle").textContent=name.toUpperCase();$("cardFlashText").textContent=detail;$("cardFlashIcon").textContent=name==="Turbo-Karte"?"🚀":"🃏";el.classList.add("show");if(cardFlashTimer)clearTimeout(cardFlashTimer);cardFlashTimer=setTimeout(()=>el.classList.remove("show"),1900)}
+function updateGameUI(){
   if(!$("game")||$("game").classList.contains("hidden")||!roomData)return;
   const idx=roomData.turnIndex||0,active=players[idx],mine=active?.uid===user?.uid;
   $("turnInfo").textContent=roomData.state==="finished"?"Spiel beendet":active?("Am Zug: Spieler "+(idx+1)):"Warte auf Spieler …";
@@ -140,7 +141,7 @@ $("rollDice").onclick=async()=>{
           {name:"Jokerkarte",run:()=>{next=Math.min(48,next+2);}},
           {name:"Turbo-Karte",run:()=>{next=Math.min(48,next+10);}}
         ];
-        const card=cards[Math.floor(Math.random()*cards.length)];card.run();event+=" 🃏 "+card.name+"! "+({Glückskarte:"+3 Felder.",Pechkarte:"−2 Felder.",Tauschkarte:"Positionen getauscht.",Schutzkarte:"Schutzbonus: +1 Feld.",Jokerkarte:"Joker: +2 Felder.",Turbo-Karte:"Turbo: +10 Felder!"}[card.name]);
+        const card=cards[Math.floor(Math.random()*cards.length)];card.run();event+=" 🃏 "+card.name+"! "+({Glückskarte:"+3 Felder.",Pechkarte:"−2 Felder.",Tauschkarte:"Positionen getauscht.",Schutzkarte:"Schutzbonus: +1 Feld.",Jokerkarte:"Joker: +2 Felder.","Turbo-Karte":"Turbo: +10 Felder!"}[card.name]);
       }else if(eventFields.includes(next)){
         const events=[()=>{next=Math.min(48,next+2);event+=" 🍀 Zufallsereignis: Rückenwind, +2 Felder!";},()=>{next=Math.max(0,next-2);event+=" 🌪️ Zufallsereignis: Gegenwind, −2 Felder!";},()=>{event+=" ✨ Zufallsereignis: Glück gehabt – keine Änderung!";}];
         events[Math.floor(Math.random()*events.length)]();
