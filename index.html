@@ -12,7 +12,7 @@
   window.__turnmastersModuleReady=false;
   window.addEventListener("error",function(e){
     var m=document.getElementById("message");
-    if(m)m.textContent="Ladefehler: "+(e.message||"JavaScript konnte nicht gestartet werden.");
+    if(m)m.textContent="Ladefehler: "+(e.message||"JavaScript konnte nicht gestartet werden.")+" (Zeile "+(e.lineno||"?")+", Spalte "+(e.colno||"?")+")";
   });
   window.addEventListener("unhandledrejection",function(e){
     var m=document.getElementById("message");
