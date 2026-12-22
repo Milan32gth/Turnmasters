@@ -31,9 +31,29 @@
 })();
 </script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,signInAnonymously,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+let appSdk,authSdk,firestoreSdk;
+try{
+  [appSdk,authSdk,firestoreSdk]=await Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js")
+  ]);
+}catch(primaryError){
+  try{
+    [appSdk,authSdk,firestoreSdk]=await Promise.all([
+      import("https://esm.sh/firebase@10.14.1/app?bundle"),
+      import("https://esm.sh/firebase@10.14.1/auth?bundle"),
+      import("https://esm.sh/firebase@10.14.1/firestore?bundle")
+    ]);
+  }catch(fallbackError){
+    const m=document.getElementById("message");
+    if(m)m.textContent="Firebase-SDK konnte nicht geladen werden. Prüfe Internetverbindung oder Browser-Sperren. Details: "+(fallbackError.message||primaryError.message);
+    throw fallbackError;
+  }
+}
+const {initializeApp}=appSdk;
+const {getAuth,signInAnonymously,onAuthStateChanged}=authSdk;
+const {getFirestore,doc,setDoc,getDoc,updateDoc,collection,addDoc,onSnapshot,serverTimestamp,runTransaction}=firestoreSdk;
 const firebaseConfig={apiKey:"AIzaSyC_wHh1MMevahi0x8gh-0lqp13-xqqfIP4",authDomain:"turnmasters.firebaseapp.com",projectId:"turnmasters",storageBucket:"turnmasters.firebasestorage.app",messagingSenderId:"298437953386",appId:"1:298437953386:web:51e8fd5f272a300f998713",measurementId:"G-RTHMLHX91V"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 window.__turnmastersModuleReady=true;const $=id=>document.getElementById(id);let user=null,roomId=null,roomData=null,players=[],unsubscribe=null,myReady=false,roomUnsub=null,playerUnsub=null,boardTokens=[];let resolveAuthReady;const authReady=new Promise(resolve=>{resolveAuthReady=resolve;});
