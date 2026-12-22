@@ -154,7 +154,7 @@ function showCardFlash(message){
 }
 let endShownFor="",endReturnTimer=null;
 function showEndScreen(){
- const winnerUid=roomData?.winnerUid;if(roomData?.state!=="finished"||!winnerUid||endShownFor===winnerUid)return;
+ const winnerUid=roomData?.winnerUid;if(!winnerUid||endShownFor===winnerUid)return;
  endShownFor=winnerUid;
  const won=winnerUid===user?.uid,overlay=$("endOverlay");
  overlay.classList.toggle("loser",!won);overlay.classList.add("show");
@@ -175,8 +175,8 @@ function updateGameUI(){
   $("turnInfo").textContent=roomData.state==="finished"?"Spiel beendet":active?("Am Zug: Spieler "+(idx+1)):"Warte auf Spieler …";
   $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
   $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){showCardFlash(roomData.turnMessage);playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
-  $("gameWinner").textContent=roomData.state==="finished"&&roomData.winnerUid?"🏆 Gewinner: Spieler "+(players.findIndex(p=>p.uid===roomData.winnerUid)+1):"";
-   if(roomData.state==="finished"&&roomData.winnerUid)showEndScreen();
+  $("gameWinner").textContent=roomData.winnerUid?"🏆 Gewinner: Spieler "+(players.findIndex(p=>p.uid===roomData.winnerUid)+1):"";
+   if(roomData.winnerUid)showEndScreen();
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid;
   $("riskButton").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!riskBusy;
   $("gameScore").replaceChildren();
