@@ -144,18 +144,19 @@ function startCountdown(endAt){
 let lastShownCardMessage="";
 let endShownFor="",endReturnTimer=null;
 function showEndScreen(){
- const winnerUid=roomData?.winnerUid;if(!winnerUid||winnerUid!==user?.uid||endShownFor===winnerUid)return;
- endShownFor=winnerUid;
+ const winnerUid=roomData?.winnerUid;if(!winnerUid)return;
+ const endKey=roomId+":"+winnerUid;if(endShownFor===endKey)return;endShownFor=endKey;
  const overlay=$("endOverlay");
  overlay.classList.remove("loser");overlay.classList.add("show");
- $("endIcon").textContent="🏆";
- $("endTitle").textContent="DU HAST GEWONNEN!";
- $("endText").textContent="Fantastisch! Du hast das Ziel erreicht.";
+ const didWin=winnerUid===user?.uid;
+ $("endIcon").textContent=didWin?"🏆":"🎉";
+ $("endTitle").textContent=didWin?"DU HAST GEWONNEN!":"RUNDE BEENDET!";
+ $("endText").textContent=didWin?"Fantastisch! Du hast das Ziel erreicht.":(players.find(p=>p.uid===winnerUid)?.name||"Ein Mitspieler")+" hat gewonnen. Du kehrst gleich mit allen anderen zum Menü zurück.";
  const confetti=$("endConfetti");confetti.replaceChildren();
  for(let i=0;i<42;i++){const bit=document.createElement("i");bit.style.setProperty("--x",(Math.random()*100)+"%");bit.style.setProperty("--c",["#f2d48e","#e8c879","#7ebd86","#72b7d5","#c58bd8"][i%5]);bit.style.setProperty("--d",(2.3+Math.random()*2.2)+"s");bit.style.setProperty("--delay",(Math.random()*1.8)+"s");bit.style.setProperty("--r",(Math.random()*360)+"deg");confetti.append(bit)}
  playGameSound("win");
  if(endReturnTimer)clearTimeout(endReturnTimer);
- endReturnTimer=setTimeout(()=>leaveToMenu(true),8000);
+ endReturnTimer=setTimeout(()=>leaveToMenu(true),4000);
 }
 $("endBack").onclick=()=>{leaveToMenu(true)};
 function updateGameUI(){
@@ -166,7 +167,7 @@ function updateGameUI(){
   $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
   const ownRiskCount=((roomData.positions||{}).__riskUses||{})[user?.uid]||0;$("riskCountValue").textContent=ownRiskCount+"/3";$("riskTaskCount").textContent="DEIN RISIKO: "+ownRiskCount+"/3";
   $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
-  if(roomData.winnerUid===user?.uid)showEndScreen();
+  if(roomData.winnerUid)showEndScreen();
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!roomData.duel;
   $("riskButton").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!riskBusy||!!roomData.duel;
   $("gameScore").replaceChildren();
