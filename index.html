@@ -1,5 +1,12 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TURNMASTERS</title><meta name="theme-color" content="#10151c">
+<link rel="manifest" href="/manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turnmasters">
+<link rel="icon" href="/icons/turnmasters.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/turnmasters.svg">
 <style>
 :root{color-scheme:dark;--gold:#d8b46a;--muted:#aab5c1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#293747,#10151c 65%);color:#f4f1e9;font-family:system-ui,Arial,sans-serif;min-height:100vh}main{width:min(900px,94vw);margin:auto;padding:30px 0 60px}.brand{text-align:center;color:var(--gold);letter-spacing:.28em;font-size:12px}h1{text-align:center;font-size:clamp(38px,8vw,72px);letter-spacing:.08em;margin:10px 0}.tag{text-align:center;color:var(--muted);letter-spacing:.18em;font-size:12px}.panel{background:linear-gradient(145deg,#202c38,#151d26);border:1px solid #53606d66;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0005;margin:24px auto;max-width:700px}h2{margin:0 0 14px}label{display:block;color:#c5ced6;font-size:13px;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #53606d;border-radius:10px;background:#0f151c;color:white;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:13px 17px;background:var(--gold);color:#1b1b1b;font-weight:750;cursor:pointer}button.secondary{background:#344352;color:white}button:disabled{opacity:.4}.muted,.note{color:var(--muted)}.note{font-size:12px;line-height:1.55}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{background:#111922;border:1px solid #465563;border-radius:12px;padding:14px}.slot small{display:block;color:var(--muted);margin-top:5px}.host{color:var(--gold)}.invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px}#qr{background:white;padding:8px;border-radius:8px;width:144px;height:144px}#message{min-height:20px;color:var(--gold);font-size:13px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
 #game{max-width:1000px;position:relative}#board3d{width:100%;height:min(68vh,620px);min-height:360px;display:block;border-radius:14px;background:#17251f;overflow:hidden}#gameHud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;color:var(--muted)}@media(max-width:520px){#board3d{height:58vh;min-height:330px}}
@@ -317,4 +324,35 @@ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say(
 
 window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";
 
-})().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});</script></body></html>
+})().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});</script>
+<script>
+(function(){
+ let deferredPrompt=null;
+ window.addEventListener("beforeinstallprompt",function(event){
+  event.preventDefault();deferredPrompt=event;
+  if(document.getElementById("installTurnmasters"))return;
+  const button=document.createElement("button");
+  button.id="installTurnmasters";button.className="secondary";
+  button.textContent="⬇ Spiel installieren";
+  button.style.cssText="display:block;margin:14px auto 0;max-width:320px;width:100%;";
+  button.addEventListener("click",async function(){
+   if(!deferredPrompt)return;
+   deferredPrompt.prompt();
+   await deferredPrompt.userChoice;
+   deferredPrompt=null;button.remove();
+  });
+  const home=document.getElementById("home");
+  if(home)home.appendChild(button);
+ });
+ window.addEventListener("appinstalled",function(){
+  const button=document.getElementById("installTurnmasters");if(button)button.remove();
+ });
+ if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+   navigator.serviceWorker.register("/service-worker.js",{scope:"/"})
+    .catch(function(error){console.warn("Turnmasters-App konnte nicht eingerichtet werden:",error);});
+  });
+ }
+})();
+</script>
+</body></html>
