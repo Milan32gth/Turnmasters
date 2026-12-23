@@ -23,10 +23,10 @@
 #duelOverlay{position:fixed;inset:0;z-index:50000;min-height:100vh;min-height:100dvh;display:none;align-items:center;justify-content:center;padding:20px;background:#05090df2;text-align:center}#duelOverlay.show{display:flex}#duelPanel{width:min(440px,94vw);padding:24px;border:2px solid #d8b46a;border-radius:20px;background:linear-gradient(145deg,#293b4b,#111922);box-shadow:0 20px 70px #000b}#duelChoices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}#duelChoices button{min-height:56px;font-size:17px}#duelStatus{min-height:42px;color:#f2d48e;line-height:1.45}
 
 
-</style></head><body><div id="loadingScreen"><div class="loadingCard"><div class="loadingMark">TURNMASTERS</div><div class="loadingTitle" id="loadingTitle">SPIEL WIRD GELADEN</div><div class="loadingStatus" id="loadingStatus">Bitte warten …</div><div class="loadingNumber hidden" id="loadingNumber">5</div><div class="loadingTrack" id="loadingTrack"><div class="loadingFill"></div></div><div class="note" id="loadingFoot">Einen Moment bitte.</div></div></div><main class="startMain"><header class="startHeader"><div class="brand">DAS PRIVATE FAMILIENSPIEL</div><h1>TURN<span>MASTERS</span></h1><div class="tag">JEDER ZUG ZÄHLT.</div></header>
+#collisionOverlay{position:fixed;inset:0;z-index:50000;display:none;align-items:center;justify-content:center;padding:18px;background:#05090df2;text-align:center}#collisionOverlay.show{display:flex}#collisionPanel{width:min(440px,94vw);padding:24px;border:2px solid #e8c879;border-radius:24px;background:radial-gradient(circle at 50% 0,#344d62,#111922 72%);box-shadow:0 0 55px #e8c87933,0 24px 70px #000b}#collisionPanel h2{color:#f2d48e;margin:8px 0}#collisionPanel .collisionEyebrow{font-size:10px;letter-spacing:.22em;color:#e8c879;font-weight:900}#collisionWheelWrap{position:relative;width:min(66vw,270px);aspect-ratio:1;margin:20px auto}#collisionWheel{position:relative;width:100%;height:100%;border:9px solid #e8c879;border-radius:50%;background:conic-gradient(from -90deg,#d9ad54 0 180deg,#477fa3 180deg 360deg);box-shadow:0 0 0 5px #604b2c,0 14px 35px #000b;transition:transform 4s cubic-bezier(.12,.72,.08,1)}#collisionWheel:after{content:"";position:absolute;inset:12%;border:2px solid #ffffff66;border-radius:50%}#collisionPointer{position:absolute;z-index:2;left:50%;top:-12px;transform:translateX(-50%);border-left:15px solid transparent;border-right:15px solid transparent;border-top:29px solid #fff3bd;filter:drop-shadow(0 3px 4px #000)}.collisionLabel{position:absolute;top:50%;width:42%;font-size:clamp(12px,3vw,17px);font-weight:950;line-height:1.2;color:white;text-shadow:0 2px 6px #000;text-align:center;z-index:1}.collisionLabel.left{left:4%;transform:translateY(-50%)}.collisionLabel.right{right:4%;transform:translateY(-50%)}#collisionStatus{min-height:44px;color:#f2d48e;font-weight:800;line-height:1.4;margin:12px 0}#collisionSpin{min-width:190px}#riskCounter{color:#f2d48e;font-weight:800;padding:7px 10px;border:1px solid #d8b46a55;border-radius:10px;background:#111922}</style></head><body><div id="loadingScreen"><div class="loadingCard"><div class="loadingMark">TURNMASTERS</div><div class="loadingTitle" id="loadingTitle">SPIEL WIRD GELADEN</div><div class="loadingStatus" id="loadingStatus">Bitte warten …</div><div class="loadingNumber hidden" id="loadingNumber">5</div><div class="loadingTrack" id="loadingTrack"><div class="loadingFill"></div></div><div class="note" id="loadingFoot">Einen Moment bitte.</div></div></div><main class="startMain"><header class="startHeader"><div class="brand">DAS PRIVATE FAMILIENSPIEL</div><h1>TURN<span>MASTERS</span></h1><div class="tag">JEDER ZUG ZÄHLT.</div></header>
 <section class="panel startPanel" id="home"><div class="heroIcon" aria-hidden="true"><span>🎲</span></div><div class="startEyebrow">DEIN SPIEL. DEINE RUNDE.</div><h2>Bereit für die nächste Runde?</h2><p class="startLead">Erstelle einen privaten Spielraum und spiele gemeinsam mit Familie und Freunden.</p><div class="startFeatures"><div><strong>2–10</strong><small>Spieler</small></div><div><strong>LIVE</strong><small>Gemeinsam spielen</small></div><div><strong>QR</strong><small>Schnell beitreten</small></div></div><div class="startActions"><button id="create"><span>＋</span> Raum erstellen</button><button class="secondary" id="scan"><span>▦</span> Mit QR-Code beitreten</button></div><div id="scanner" class="hidden"><p id="scanHint" class="note">QR-Code mittig in den markierten Rahmen halten. Er wird automatisch erkannt.</p><div class="scanViewport"><video id="camera" playsinline></video><div class="scanFrame"><i></i></div></div><p id="scanStatus" class="note">Scanner wird vorbereitet …</p><button class="secondary" id="stopScan">Scanner schließen</button></div><p id="message"></p><p class="note startNote">Spielernamen werden automatisch vergeben. Keine Registrierung erforderlich.</p></section><footer class="startFooter">TURNMASTERS <span>•</span> EVERY TURN COUNTS</footer>
 <section class="panel hidden" id="lobby"><h2>Warteraum</h2><p class="muted">Raumcode: <strong id="shownCode"></strong></p><div class="grid" id="slots"></div><p class="note">Deine Spielfarbe:</p><div class="actions" id="colorChoices"></div><div class="invite"><img id="qr" alt="QR-Code zum Beitreten"><div><strong>Mit dem Handy scannen</strong><p class="note">Der QR-Code öffnet TURNMASTERS mit diesem Raumcode.</p><button class="secondary" id="copy">Code kopieren</button></div></div><div class="actions"><button class="secondary" id="ready">Bereit</button><button id="start" disabled>Spiel eröffnen (Host)</button></div><p id="lobbyMessage" class="note"></p><p class="note" id="lobbyNote">Der Host kann starten, sobald mindestens zwei Spieler im Raum sind und alle bereit sind.</p></section>
-<section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span></div><div class="grid" id="gameScore"></div><div id="boardArea"><canvas id="board3d"></canvas><aside id="riskTask"><strong>AUFGABE</strong><span>Mindestens 3-mal Risiko drücken.</span><small>Erst dann kannst du ins Ziel.</small></aside></div><div class="actions"><button id="rollDice">🎲 Würfeln</button><button id="riskButton" class="secondary">🎡 Risiko</button><button class="secondary" id="backMenu">Zurück zum Menü</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><div id="endOverlay" aria-live="assertive"><div id="endConfetti"></div><div id="endPanel"><span id="endIcon"></span><div id="endTitle"></div><div id="endText"></div><div class="actions" style="justify-content:center"><button id="endBack" class="secondary">Zurück zum Menü</button></div></div></div><div id="riskOverlay" aria-live="polite"><div id="riskPanel"><h2>🎡 RISIKO-RAD</h2><p class="note">Alles oder nichts. Dein Einsatz: ein Zug!</p><div id="riskWheelWrap"><div id="riskPointer"></div><div id="riskWheel"><div class="riskLabel good">+10<br>FELDER</div><div class="riskLabel bad">ZURÜCK<br>AUF START</div><div class="riskLabel swap">🔄<br>PLÄTZE<br>TAUSCHEN</div></div></div><div id="riskResult">Das Rad wartet auf dich …</div><p class="note">Das Rad bringt dich 10 Felder vor, setzt dich auf START zurück oder tauscht deinen Platz mit einer zufälligen Person.</p></div></div><div id="duelOverlay" aria-live="polite"><div id="duelPanel"><h2>🪙 MÜNZDUELL</h2><p id="duelIntro" class="note">Wählt Kopf oder Zahl.</p><div id="duelStatus">Warte auf eure Wahl …</div><div id="duelChoices"><button id="duelHeads">🟡 Kopf</button><button id="duelTails" class="secondary">⚪ Zahl</button></div></div></section>
+<section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span><span id="riskCounter">🎡 Dein Risiko: 0/3</span></div><div class="grid" id="gameScore"></div><div id="boardArea"><canvas id="board3d"></canvas><aside id="riskTask"><strong>AUFGABE</strong><span>Mindestens 3-mal Risiko drücken.</span><small>Erst dann kannst du ins Ziel.</small></aside></div><div class="actions"><button id="rollDice">🎲 Würfeln</button><button id="riskButton" class="secondary">🎡 Risiko</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><div id="endOverlay" aria-live="assertive"><div id="endConfetti"></div><div id="endPanel"><span id="endIcon"></span><div id="endTitle"></div><div id="endText"></div><div class="actions" style="justify-content:center"><button id="endBack" class="secondary">Zurück zum Menü</button></div></div></div><div id="riskOverlay" aria-live="polite"><div id="riskPanel"><h2>🎡 RISIKO-RAD</h2><p class="note">Alles oder nichts. Dein Einsatz: ein Zug!</p><div id="riskWheelWrap"><div id="riskPointer"></div><div id="riskWheel"><div class="riskLabel good">+10<br>FELDER</div><div class="riskLabel bad">ZURÜCK<br>AUF START</div><div class="riskLabel swap">🔄<br>PLÄTZE<br>TAUSCHEN</div></div></div><div id="riskResult">Das Rad wartet auf dich …</div><p class="note">Das Rad bringt dich 10 Felder vor, setzt dich auf START zurück oder tauscht deinen Platz mit einer zufälligen Person.</p></div></div><div id="collisionOverlay" aria-live="polite"><div id="collisionPanel"><div class="collisionEyebrow">KOLLISION · GLÜCKSRAD</div><h2>🎡 WER MUSS ZURÜCK?</h2><p id="collisionIntro" class="note">Das Rad entscheidet zwischen den beiden beteiligten Spielern.</p><div id="collisionWheelWrap"><div id="collisionPointer"></div><div id="collisionWheel"><div class="collisionLabel left" id="collisionLabelA">BYE<br>SPIELER 1</div><div class="collisionLabel right" id="collisionLabelB">BYE<br>SPIELER 2</div></div></div><div id="collisionStatus">Warte auf den aktiven Spieler …</div><button id="collisionSpin" class="secondary">🎡 Glücksrad drehen</button></div></div></section>
 </div>
 </main>
 <script>
@@ -169,13 +169,14 @@ function showEndScreen(){
  if(endReturnTimer)clearTimeout(endReturnTimer);
  endReturnTimer=setTimeout(()=>leaveToMenu(true),8000);
 }
-$("endBack").onclick=()=>{$("endOverlay").classList.remove("show");$("backMenu").click()};
+$("endBack").onclick=()=>{leaveToMenu(true)};
 function updateGameUI(){
   if(!$("game")||$("game").classList.contains("hidden")||!roomData)return;
   const idx=Number.isInteger(roomData.turnIndex)?roomData.turnIndex:0,active=players[idx],mine=!!active&&active.uid===user?.uid&&(!roomData.turnUid||roomData.turnUid===active.uid);
   renderDuel();
   $("turnInfo").textContent=roomData.state==="finished"?"Spiel beendet":active?("Am Zug: Spieler "+(idx+1)):"Warte auf Spieler …";
   $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
+  const ownRiskCount=((roomData.positions||{}).__riskUses||{})[user?.uid]||0;$("riskCounter").textContent="🎡 Dein Risiko: "+ownRiskCount+"/3";
   $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
   if(roomData.winnerUid===user?.uid)showEndScreen();
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!roomData.duel;
@@ -256,26 +257,80 @@ $("rollDice").onclick=async()=>{
   }catch(e){$("gameMessage").textContent="Zug fehlgeschlagen: "+(e.message||"Unbekannter Fehler");updateGameUI()}
 };
 function nextActiveIndex(data,fromIndex){const eliminated=data.eliminated||{};for(let step=1;step<=players.length;step++){const i=(fromIndex+step)%players.length;if(!eliminated[players[i].uid])return i;}return fromIndex;}
-function renderDuel(){const d=roomData?.duel,overlay=$("duelOverlay");if(!overlay)return;const gameVisible=$("game")&&!$("game").classList.contains("hidden");if(!gameVisible||roomData?.state!=="starting"||!d||d.status!=="choosing"||!d.aUid||!d.bUid){overlay.classList.remove("show");return;}overlay.classList.add("show");const a=players.find(p=>p.uid===d.aUid),b=players.find(p=>p.uid===d.bUid);$("duelIntro").textContent=(a?.name||"Spieler A")+" gegen "+(b?.name||"Spieler B")+" – beide wählen Kopf oder Zahl.";const mine=d.aUid===user?.uid||d.bUid===user?.uid,chosen=(d.choices||{})[user?.uid];$("duelStatus").textContent=chosen?"Deine Wahl: "+(chosen==="heads"?"Kopf":"Zahl")+". Warte auf den anderen Spieler …":mine?"Wähle jetzt Kopf oder Zahl.":"Das Münzduell läuft. Die beiden Spieler wählen gerade.";$("duelHeads").disabled=!mine||!!chosen;$("duelTails").disabled=!mine||!!chosen;$("duelChoices").style.display=mine?"grid":"none";}
-async function chooseDuel(choice){try{await runTransaction(db,async tx=>{const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);if(!snap.exists())throw Error("Spielraum nicht gefunden.");const data=snap.data(),d=data.duel;if(!d||d.status!=="choosing"||![d.aUid,d.bUid].includes(user.uid))throw Error("Du bist nicht am Münzduell beteiligt.");const choices={...(d.choices||{})};if(choices[user.uid])return;choices[user.uid]=choice;if(choices[d.aUid]&&choices[d.bUid]){let aChoice=choices[d.aUid],bChoice=choices[d.bUid],note="";if(aChoice===bChoice){const flipA=crypto.getRandomValues(new Uint32Array(1))[0]%2===0;if(flipA){aChoice=aChoice==="heads"?"tails":"heads";note=" Gleiche Wahl – die Wahl von "+(players.find(p=>p.uid===d.aUid)?.name||"Spieler A")+" wurde zufällig geändert.";}else{bChoice=bChoice==="heads"?"tails":"heads";note=" Gleiche Wahl – die Wahl von "+(players.find(p=>p.uid===d.bUid)?.name||"Spieler B")+" wurde zufällig geändert.";}}const toss=crypto.getRandomValues(new Uint32Array(1))[0]%2===0?"heads":"tails";const loser=toss===aChoice?d.bUid:d.aUid;const survivor=loser===d.aUid?d.bUid:d.aUid;const eliminated={...(data.eliminated||{}),[loser]:true};const loserName=players.find(p=>p.uid===loser)?.name||"Ein Spieler";const survivorName=players.find(p=>p.uid===survivor)?.name||"Der Gewinner";const tile=(data.positions||{})[survivor]||0;const nextOpponent=players.find(p=>p.uid!==survivor&&!eliminated[p.uid]&&(data.positions||{})[p.uid]===tile&&tile>0);if(nextOpponent){tx.update(ref,{eliminated,duel:{aUid:survivor,bUid:nextOpponent.uid,choices:{},status:"choosing",tile},turnIndex:Math.max(0,players.findIndex(p=>p.uid===survivor)),turnUid:survivor,turnMessage:"Münzduell: "+(toss==="heads"?"Kopf":"Zahl")+"! "+loserName+" scheidet aus. Nächstes Duell: "+survivorName+" gegen "+nextOpponent.name+"."});}else{const duelStartIndex=players.findIndex(p=>p.uid===d.aUid);const nextIndex=nextActiveIndex({...data,eliminated},duelStartIndex>=0?duelStartIndex:(data.turnIndex||0));tx.update(ref,{eliminated,duel:null,turnIndex:nextIndex,turnUid:players[nextIndex].uid,turnMessage:"Münzduell: "+(toss==="heads"?"Kopf":"Zahl")+"! "+loserName+" scheidet aus."+note});}}else tx.update(ref,{duel:{...d,choices}});});}catch(e){$("duelStatus").textContent=e.message;}}
-$("duelHeads").onclick=()=>chooseDuel("heads");$("duelTails").onclick=()=>chooseDuel("tails");
-
+let collisionSpinBusy=false;
+function renderDuel(){
+ const d=roomData?.duel,overlay=$("collisionOverlay");
+ if(!overlay)return;
+ if(!d||d.status!=="choosing"||!d.aUid||!d.bUid){overlay.classList.remove("show");return;}
+ overlay.classList.add("show");
+ const a=players.find(p=>p.uid===d.aUid),b=players.find(p=>p.uid===d.bUid);
+ const aIndex=players.findIndex(p=>p.uid===d.aUid)+1,bIndex=players.findIndex(p=>p.uid===d.bUid)+1;
+ $("collisionLabelA").innerHTML="BYE<br>SPIELER "+(aIndex||1);
+ $("collisionLabelB").innerHTML="BYE<br>SPIELER "+(bIndex||2);
+ $("collisionIntro").textContent=(a?.name||"Spieler "+aIndex)+" gegen "+(b?.name||"Spieler "+bIndex)+". Das Rad bestimmt, wer auf START zurückmuss.";
+ const isActive=roomData.turnUid===user?.uid&&(d.aUid===user?.uid||d.bUid===user?.uid);
+ $("collisionStatus").textContent=isActive?"Du bist dran. Drehe das Rad.":"Warte auf den aktiven Spieler, der das Rad dreht.";
+ $("collisionSpin").style.display=isActive?"inline-block":"none";
+ $("collisionSpin").disabled=collisionSpinBusy;
+}
+async function resolveCollisionWheel(){
+ if(collisionSpinBusy)return;
+ const d=roomData?.duel;
+ if(!d||d.status!=="choosing"||![d.aUid,d.bUid].includes(user?.uid)||roomData.turnUid!==user.uid)return;
+ collisionSpinBusy=true;
+ const wheel=$("collisionWheel"),status=$("collisionStatus"),button=$("collisionSpin");
+ button.disabled=true;status.textContent="Das Rad dreht sich …";
+ wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
+ const random=new Uint32Array(1);crypto.getRandomValues(random);
+ const loserUid=(random[0]&1)===0?d.aUid:d.bUid;
+ const loserIndex=players.findIndex(p=>p.uid===loserUid)+1;
+ const target=loserUid===d.aUid?270:90;
+ wheel.style.transition="transform 4s cubic-bezier(.12,.72,.08,1)";
+ wheel.style.transform="rotate("+(360*6+target)+"deg)";
+ playGameSound("dice");
+ await new Promise(resolve=>setTimeout(resolve,4100));
+ let resolved=false;
+ try{
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
+   if(!snap.exists())throw Error("Spielraum nicht gefunden.");
+   const data=snap.data(),activeDuel=data.duel;
+   if(!activeDuel||activeDuel.status!=="choosing"||![activeDuel.aUid,activeDuel.bUid].includes(user.uid)||data.turnUid!==user.uid)throw Error("Dieses Glücksrad ist nicht mehr aktiv oder du bist nicht an der Reihe.");
+   const loser=(random[0]&1)===0?activeDuel.aUid:activeDuel.bUid;
+   const positions={...(data.positions||{}),[loser]:0};
+   const idx=Number.isInteger(data.turnIndex)?data.turnIndex:0;
+   const nextIndex=nextActiveIndex(data,idx);
+   tx.update(ref,{
+    positions,duel:null,lastRoll:0,lastRollBy:user.uid,
+    turnIndex:nextIndex,turnUid:players[nextIndex].uid,
+    turnMessage:"🎡 Glücksrad: Spieler "+(players.findIndex(p=>p.uid===loser)+1)+" muss zurück auf START und von vorne anfangen."
+   });
+  });
+  resolved=true;
+  status.textContent="BYE SPIELER "+loserIndex+" – zurück auf START!";
+  playGameSound("lose");
+ }catch(e){status.textContent=e.message;button.disabled=false;}
+ await new Promise(resolve=>setTimeout(resolve,1600));
+ if(resolved){$("collisionOverlay").classList.remove("show");wheel.style.transition="none";wheel.style.transform="rotate(0deg)";collisionSpinBusy=false;updateGameUI();}
+ else{collisionSpinBusy=false;renderDuel();}
+}
+$("collisionSpin").onclick=resolveCollisionWheel;
 function initBoard3D(){gameStarted=true;drawBoard();window.addEventListener("resize",drawBoard);}
 function drawBoard(){
  const canvas=$("board3d");if(!canvas||!roomData)return;
  const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),w=Math.max(280,rect.width),h=Math.max(380,rect.height);
  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);const ctx=canvas.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
- const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#263d35");bg.addColorStop(.55,"#172a27");bg.addColorStop(1,"#101b22");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,"#172f43");bg.addColorStop(.48,"#10232e");bg.addColorStop(1,"#080f19");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);ctx.save();ctx.strokeStyle="#e8c87966";ctx.lineWidth=2;ctx.strokeRect(7,7,w-14,h-14);ctx.fillStyle="#e8c879";ctx.font="900 10px system-ui";ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText("TURNMASTERS  •  ARENA",w/2,11);ctx.restore();
  ctx.save();ctx.globalAlpha=.12;for(let x=14;x<w;x+=30)for(let y=14;y<h;y+=30){ctx.fillStyle="#d8e4c8";ctx.beginPath();ctx.arc(x,y,1,0,Math.PI*2);ctx.fill()}ctx.restore();
  const cols=8,rows=10,margin=18,gap=5,tileW=(w-2*margin-gap*(cols-1))/cols,tileH=(h-2*margin-gap*(rows-1))/rows,points=[];
  for(let n=0;n<80;n++){const row=Math.floor(n/cols),col=row%2===0?n%cols:cols-1-(n%cols);points.push({x:margin+col*(tileW+gap)+tileW/2,y:margin+row*(tileH+gap)+tileH/2});}
  const cards=[4,8,13,17,22,26,31,35,40,44,51,57,63,69,75],events=[6,12,19,25,33,39,46,54,60,66,72,78];
- ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#d8b46a66";ctx.lineWidth=Math.max(3,Math.min(7,tileW*.12));ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();
+ ctx.save();ctx.lineCap="round";ctx.lineJoin="round";ctx.shadowColor="#e8c87999";ctx.shadowBlur=15;ctx.strokeStyle="#e8c879aa";ctx.lineWidth=Math.max(4,Math.min(9,tileW*.16));ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.shadowBlur=0;ctx.restore();
  for(let i=0;i<80;i++){
   const p=points[i],card=cards.includes(i+1),event=events.includes(i+1),start=i===0,finish=i===79;
   const x=p.x-tileW/2,y=p.y-tileH/2,r=Math.min(9,tileW*.17);
-  let base=finish?"#e8c879":start?"#7ebd86":card?"#9b76d2":event?"#55a9b5":i%2?"#f0e5cb":"#d9c69e";
-  ctx.save();ctx.shadowColor="#0009";ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.fillStyle=base;ctx.beginPath();ctx.roundRect(x,y,tileW,tileH,r);ctx.fill();ctx.restore();
+  let base=finish?"#f4cf70":start?"#58c98b":card?"#9876e8":event?"#42b9c9":i%2?"#e8edf4":"#b9c9d8";
+  ctx.save();ctx.shadowColor=finish?"#f4cf70aa":"#000b";ctx.shadowBlur=finish?15:9;ctx.shadowOffsetY=4;ctx.fillStyle=base;ctx.beginPath();ctx.roundRect(x,y,tileW,tileH,r);ctx.fill();ctx.restore();
   const shine=ctx.createLinearGradient(x,y,x,y+tileH);shine.addColorStop(0,"#ffffff32");shine.addColorStop(1,"#00000012");ctx.fillStyle=shine;ctx.beginPath();ctx.roundRect(x+1,y+1,tileW-2,tileH-2,r-1);ctx.fill();
   ctx.strokeStyle=finish?"#fff1b0":start?"#d5f4d8":card?"#d7c2f4":event?"#b8f1f0":"#ffffff55";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x+.7,y+.7,tileW-1.4,tileH-1.4,r);ctx.stroke();
   ctx.fillStyle="#17212b";ctx.textAlign="center";ctx.textBaseline="middle";
@@ -296,7 +351,7 @@ function drawBoard(){
  if(active){ctx.fillStyle="#ffffffcc";ctx.font="700 11px system-ui";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("AM ZUG: SPIELER "+((roomData.turnIndex||0)+1),12,10)}
 }
 function leaveToMenu(skipConfirm=false){if(!skipConfirm&&!confirm("Zurück zum Menü? Du verlässt die aktuelle Partie auf diesem Gerät."))return;if(endReturnTimer){clearTimeout(endReturnTimer);endReturnTimer=null;}if(roomUnsub)roomUnsub();if(playerUnsub)playerUnsub();roomUnsub=null;playerUnsub=null;$("duelOverlay").classList.remove("show");$("riskOverlay").classList.remove("show");roomId=null;roomData=null;players=[];gameStarted=false;endShownFor="";history.replaceState(null,"",location.pathname);if(countdownTimer)clearInterval(countdownTimer);window.hideLoading();$("endOverlay").classList.remove("show");$("game").classList.add("hidden");$("lobby").classList.add("hidden");$("home").classList.remove("hidden");lastShownCardMessage="";$("message").textContent="";}
-$("backMenu").onclick=()=>leaveToMenu(false);
+
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
 
 window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";
