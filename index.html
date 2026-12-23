@@ -310,21 +310,30 @@ async function resolveCollisionWheel(){
    tx.update(ref,{duel:{...activeDuel,status:"spinning",spinId,loserUid,rotationDeg}});
   });
   await new Promise(resolve=>setTimeout(resolve,4300));
+  let resetPlayerName="Mitspieler";
   await runTransaction(db,async tx=>{
    const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
    if(!snap.exists())throw Error("Spielraum nicht gefunden.");
    const data=snap.data(),activeDuel=data.duel;
    if(!activeDuel||activeDuel.status!=="spinning"||activeDuel.spinId!==spinId||data.turnUid!==user.uid)throw Error("Die Glücksrad-Drehung wurde bereits beendet oder geändert.");
    const loser=activeDuel.loserUid;
-   const positions={...(data.positions||{}),[loser]:0};
+   if(!loser||![activeDuel.aUid,activeDuel.bUid].includes(loser))throw Error("Der Verlierer konnte nicht eindeutig ermittelt werden. Bitte erneut drehen.");
+   const loserPlayer=players.find(p=>p.uid===loser);
+   resetPlayerName=loserPlayer?.name||("Spieler "+(players.findIndex(p=>p.uid===loser)+1));
+   const positions={...(data.positions||{})};
+   positions[loser]=0;
    const idx=Number.isInteger(data.turnIndex)?data.turnIndex:0;
-   const nextIndex=nextActiveIndex(data,idx);
+   let nextIndex=nextActiveIndex(data,idx);
+   if(!players[nextIndex]?.uid)nextIndex=players.findIndex(p=>p.uid!==user.uid);
+   const nextUid=players[nextIndex]?.uid;
+   if(!nextUid)throw Error("Der nächste Spieler konnte nicht ermittelt werden.");
    tx.update(ref,{
     positions,duel:null,lastRoll:0,lastRollBy:user.uid,
-    turnIndex:nextIndex,turnUid:players[nextIndex].uid,
-    turnMessage:"🎡 Glücksrad: Spieler "+(players.findIndex(p=>p.uid===loser)+1)+" muss zurück auf START und von vorne anfangen."
+    turnIndex:nextIndex,turnUid:nextUid,
+    turnMessage:"🎡 "+resetPlayerName+" hat das Duell verloren und wurde auf START (Feld 0) zurückgesetzt."
    });
   });
+  status.textContent="💥 "+resetPlayerName+" wurde auf START zurückgesetzt!";
   playGameSound("lose");
  }catch(e){
   $("collisionStatus").textContent="Glücksrad-Fehler: "+(e.message||"Bitte erneut versuchen.");
