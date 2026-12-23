@@ -1,4 +1,4 @@
-const CACHE_NAME = "turnmasters-shell-v5";
+const CACHE_NAME = "turnmasters-shell-v6";
 const APP_SHELL = ["/", "/index.html", "/manifest.json", "/icons/turnmasters-192.png", "/icons/turnmasters-512.png", "/icons/turnmasters.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
