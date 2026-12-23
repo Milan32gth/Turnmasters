@@ -175,20 +175,34 @@ function updateGameUI(){
   drawBoard();
 }
 function nextActiveIndex(data,fromIndex){const eliminated=data.eliminated||{};for(let step=1;step<=players.length;step++){const i=(fromIndex+step)%players.length;if(!eliminated[players[i].uid])return i;}return fromIndex;}
-let collisionSpinBusy=false;
+let collisionSpinBusy=false,collisionAnimationId="";
 function renderDuel(){
  const d=roomData?.duel,overlay=$("collisionOverlay");
  if(!overlay)return;
- if(!d||d.status!=="choosing"||!d.aUid||!d.bUid){overlay.classList.remove("show");return;}
+ if(!d||!["choosing","spinning"].includes(d.status)||!d.aUid||!d.bUid){overlay.classList.remove("show");collisionSpinBusy=false;return;}
  overlay.classList.add("show");
  const a=players.find(p=>p.uid===d.aUid),b=players.find(p=>p.uid===d.bUid);
  const aIndex=players.findIndex(p=>p.uid===d.aUid)+1,bIndex=players.findIndex(p=>p.uid===d.bUid)+1;
  $("collisionLabelA").innerHTML="BYE<br>SPIELER "+(aIndex||1);
  $("collisionLabelB").innerHTML="BYE<br>SPIELER "+(bIndex||2);
- $("collisionIntro").textContent=(a?.name||"Spieler "+aIndex)+" gegen "+(b?.name||"Spieler "+bIndex)+". Das Rad bestimmt, wer auf START zurückmuss.";
+ $("collisionIntro").textContent=(a?.name||"Spieler "+aIndex)+" gegen "+(b?.name||"Spieler "+bIndex)+". Das Rad bestimmt zufällig, wer auf START zurückmuss.";
  const isActive=roomData.turnUid===user?.uid&&(d.aUid===user?.uid||d.bUid===user?.uid);
- $("collisionStatus").textContent=isActive?"Du bist dran. Drehe das Rad.":"Warte auf den aktiven Spieler, der das Rad dreht.";
- $("collisionSpin").style.display=isActive?"inline-block":"none";
+ if(d.status==="spinning"){
+  $("collisionStatus").textContent="🎡 Das Glücksrad dreht sich für beide Spieler …";
+  $("collisionSpin").style.display="none";
+  if(d.spinId&&d.spinId!==collisionAnimationId){
+   collisionAnimationId=d.spinId;collisionSpinBusy=true;
+   const wheel=$("collisionWheel");
+   wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
+   wheel.style.transition="transform 4s cubic-bezier(.12,.72,.08,1)";
+   wheel.style.transform="rotate("+d.rotationDeg+"deg)";
+   playGameSound("dice");
+  }
+  return;
+ }
+ const canSpin=isActive&&d.status==="choosing";
+ $("collisionStatus").textContent=canSpin?"Du bist dran. Drehe das Rad.":"Warte auf den aktiven Spieler, der das Rad dreht.";
+ $("collisionSpin").style.display=canSpin?"inline-block":"none";
  $("collisionSpin").disabled=collisionSpinBusy;
 }
 async function resolveCollisionWheel(){
@@ -196,25 +210,29 @@ async function resolveCollisionWheel(){
  const d=roomData?.duel;
  if(!d||d.status!=="choosing"||![d.aUid,d.bUid].includes(user?.uid)||roomData.turnUid!==user.uid)return;
  collisionSpinBusy=true;
- const wheel=$("collisionWheel"),status=$("collisionStatus"),button=$("collisionSpin");
- button.disabled=true;status.textContent="Das Rad dreht sich …";
- wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
- const random=new Uint32Array(1);crypto.getRandomValues(random);
+ const button=$("collisionSpin"),status=$("collisionStatus");
+ button.disabled=true;status.textContent="Das Rad wird gestartet …";
+ const random=new Uint32Array(2);crypto.getRandomValues(random);
  const loserUid=(random[0]&1)===0?d.aUid:d.bUid;
- const loserIndex=players.findIndex(p=>p.uid===loserUid)+1;
- const target=loserUid===d.aUid?270:90;
- wheel.style.transition="transform 4s cubic-bezier(.12,.72,.08,1)";
- wheel.style.transform="rotate("+(360*6+target)+"deg)";
- playGameSound("dice");
- await new Promise(resolve=>setTimeout(resolve,4100));
- let resolved=false;
+ const sectorCenter=loserUid===d.aUid?90:270;
+ const withinSector=(random[1]%101)-50;
+ const rotationDeg=360*6+sectorCenter+withinSector;
+ const spinId=user.uid+"_"+Date.now()+"_"+random[0];
  try{
   await runTransaction(db,async tx=>{
    const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
    if(!snap.exists())throw Error("Spielraum nicht gefunden.");
    const data=snap.data(),activeDuel=data.duel;
    if(!activeDuel||activeDuel.status!=="choosing"||![activeDuel.aUid,activeDuel.bUid].includes(user.uid)||data.turnUid!==user.uid)throw Error("Dieses Glücksrad ist nicht mehr aktiv oder du bist nicht an der Reihe.");
-   const loser=(random[0]&1)===0?activeDuel.aUid:activeDuel.bUid;
+   tx.update(ref,{duel:{...activeDuel,status:"spinning",spinId,loserUid,rotationDeg}});
+  });
+  await new Promise(resolve=>setTimeout(resolve,4300));
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
+   if(!snap.exists())throw Error("Spielraum nicht gefunden.");
+   const data=snap.data(),activeDuel=data.duel;
+   if(!activeDuel||activeDuel.status!=="spinning"||activeDuel.spinId!==spinId||data.turnUid!==user.uid)throw Error("Die Glücksrad-Drehung wurde bereits beendet oder geändert.");
+   const loser=activeDuel.loserUid;
    const positions={...(data.positions||{}),[loser]:0};
    const idx=Number.isInteger(data.turnIndex)?data.turnIndex:0;
    const nextIndex=nextActiveIndex(data,idx);
@@ -224,86 +242,13 @@ async function resolveCollisionWheel(){
     turnMessage:"🎡 Glücksrad: Spieler "+(players.findIndex(p=>p.uid===loser)+1)+" muss zurück auf START und von vorne anfangen."
    });
   });
-  resolved=true;
-  status.textContent="BYE SPIELER "+loserIndex+" – zurück auf START!";
   playGameSound("lose");
- }catch(e){status.textContent=e.message;button.disabled=false;}
- await new Promise(resolve=>setTimeout(resolve,1600));
- if(resolved){$("collisionOverlay").classList.remove("show");wheel.style.transition="none";wheel.style.transform="rotate(0deg)";collisionSpinBusy=false;updateGameUI();}
- else{collisionSpinBusy=false;renderDuel();}
+ }catch(e){
+  $("collisionStatus").textContent="Glücksrad-Fehler: "+(e.message||"Bitte erneut versuchen.");
+  collisionSpinBusy=false;button.disabled=false;
+ }
 }
 $("collisionSpin").onclick=resolveCollisionWheel;
-let riskBusy=false;
-$("riskButton").onclick=async()=>{
- if(riskBusy)return;
- riskBusy=true;$("rollDice").disabled=true;$("riskButton").disabled=true;
- const wheel=$("riskWheel"),overlay=$("riskOverlay"),result=$("riskResult");
- overlay.classList.add("show");result.textContent="Das Glück entscheidet …";
- wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
- const random=new Uint32Array(1);crypto.getRandomValues(random);
- const outcome=random[0]%3;const landingAngle=outcome*120+60;
- const rotation=360*6+((360-landingAngle)%360);
- const win=outcome===0,swap=outcome===2;
- wheel.style.transition="transform 3.8s cubic-bezier(.12,.72,.08,1)";
- wheel.style.transform="rotate("+rotation+"deg)";
- playGameSound("dice");
- await new Promise(resolve=>setTimeout(resolve,3900));
- try{
-  await runTransaction(db,async tx=>{
-   const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
-   if(!snap.exists())throw Error("Spielraum nicht gefunden.");
-   const data=snap.data(),idx=data.turnIndex||0,active=players[idx];
-   if(data.state!=="starting"||!active||active.uid!==user.uid||data.turnUid!==user.uid||data.winnerUid)throw Error("Du bist gerade nicht an der Reihe.");
-   const positions={...(data.positions||{})},old=positions[user.uid]||0;
-    const riskUses={...(positions.__riskUses||{})};riskUses[user.uid]=(riskUses[user.uid]||0)+1;positions.__riskUses=riskUses;
-    let next=win?Math.min(80,old+10):0;let message=win?"🎡 Risiko: Glück gehabt! +10 Felder!":"🎡 Risiko: Pech gehabt! Zurück auf START – du beginnst von vorn.";
-    let winner="";
-    if(swap){const eliminated=data.eliminated||{};const candidates=players.filter(p=>p.uid!==user.uid&&!eliminated[p.uid]);if(!candidates.length)throw Error("Es gibt keine aktive Person zum Tauschen.");const pick=crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length;const other=candidates[pick];const otherPosition=positions[other.uid]||0;positions[user.uid]=otherPosition;positions[other.uid]=old;next=otherPosition;message="🔄 Risiko: Du hast mit "+other.name+" die Plätze getauscht!";}if(next>=80){if(riskUses[user.uid]>=3){next=80;winner=user.uid;message+=" Du hast mindestens 3 Risiko-Einsätze – Ziel erreicht!";}else{next=0;message+=" Du brauchst mindestens 3 Risiko-Einsätze. Automatisch zurück auf START!";}}positions[user.uid]=next;
-    const eliminated=data.eliminated||{};const collision=!swap&&next>0&&!winner?players.find(p=>p.uid!==user.uid&&!eliminated[p.uid]&&(positions[p.uid]||0)===next):null;const nextIndex=nextActiveIndex(data,idx);const duel=collision?{aUid:user.uid,bUid:collision.uid,choices:{},status:"choosing"}:null;
-    tx.update(ref,{positions,lastRoll:0,lastRollBy:user.uid,turnIndex:winner?idx:(collision?idx:nextIndex),turnUid:winner?user.uid:(collision?user.uid:players[nextIndex].uid),turnMessage:"Spieler "+(idx+1)+": "+message+(collision?" Glücksrad gegen "+collision.name+"!":""),winnerUid:winner||"",duel});
-  });
-  result.textContent=swap?"🔄 PLÄTZE GETAUSCHT!":win?"🎉 +10 FELDER!":"💥 ZURÜCK AUF START!";
-  playGameSound("risk");
- }catch(e){result.textContent="Risiko abgebrochen";$("gameMessage").textContent=e.message}
- await new Promise(resolve=>setTimeout(resolve,1500));
- overlay.classList.remove("show");wheel.style.transition="none";wheel.style.transform="rotate(0deg)";
- riskBusy=false;updateGameUI();
-};
-$("rollDice").onclick=async()=>{
-  $("rollDice").disabled=true;playGameSound("dice");
-  try{
-    await runTransaction(db,async tx=>{
-      const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
-      if(!snap.exists())throw Error("Spielraum nicht gefunden.");
-      const data=snap.data(),idx=data.turnIndex||0,active=players[idx];
-      if(data.state!=="starting"||!active||active.uid!==user.uid||data.turnUid!==user.uid)throw Error("Du bist gerade nicht an der Reihe.");
-      const roll=crypto.getRandomValues(new Uint32Array(1))[0]%6+1;
-      const positions={...(data.positions||{})},old=positions[user.uid]||0;
-      let next=Math.min(80,old+roll),event="Du bist "+roll+" Felder vorgerückt.";
-      const cardFields=[4,8,13,17,22,26,31,35,40,44];
-      const eventFields=[6,12,19,25,33,39,46];
-      if(next>=80){next=80;event+=" Ziel erreicht!";}
-      else if(cardFields.includes(next)){
-        const cards=[
-          {name:"Glückskarte",run:()=>{next=Math.min(80,next+3);}},
-          {name:"Pechkarte",run:()=>{next=Math.max(0,next-2);}},
-          {name:"Tauschkarte",run:()=>{const others=players.filter(p=>p.uid!==user.uid);if(others.length){const target=others[Math.floor(Math.random()*others.length)];const v=positions[target.uid]||0;positions[target.uid]=old;next=v;}}},
-          {name:"Schutzkarte",run:()=>{next=Math.min(80,next+1);}},
-          {name:"Jokerkarte",run:()=>{next=Math.min(80,next+2);}},
-          {name:"Turbo-Karte",run:()=>{next=Math.min(80,next+10);}}
-        ];
-        const card=cards[Math.floor(Math.random()*cards.length)];card.run();event+=" 🃏 "+card.name+"! "+({Glückskarte:"+3 Felder.",Pechkarte:"−2 Felder.",Tauschkarte:"Positionen getauscht.",Schutzkarte:"Schutzbonus: +1 Feld.",Jokerkarte:"Joker: +2 Felder.","Turbo-Karte":"Turbo: +10 Felder!"}[card.name]);
-      }else if(eventFields.includes(next)){
-        const events=[()=>{next=Math.min(80,next+2);event+=" 🍀 Zufallsereignis: Rückenwind, +2 Felder!";},()=>{next=Math.max(0,next-2);event+=" 🌪️ Zufallsereignis: Gegenwind, −2 Felder!";},()=>{event+=" ✨ Zufallsereignis: Glück gehabt – keine Änderung!";}];
-        events[Math.floor(Math.random()*events.length)]();
-      }
-      const riskUses=positions.__riskUses||{};let winner="";
-       if(next>=80){if((riskUses[user.uid]||0)>=3){next=80;winner=user.uid;event+=" Du hast mindestens 3-mal Risiko eingesetzt – Ziel erreicht!";}else{next=0;event+=" Du brauchst mindestens 3 Risiko-Einsätze, um zu gewinnen. Automatisch zurück auf START!";}}
-       positions[user.uid]=next;const eliminated=data.eliminated||{};const collision=next>0&&!winner?players.find(p=>p.uid!==user.uid&&!eliminated[p.uid]&&(positions[p.uid]||0)===next):null;const nextIndex=nextActiveIndex(data,idx);const duel=collision?{aUid:user.uid,bUid:collision.uid,choices:{},status:"choosing"}:null;
-       tx.update(ref,{positions,lastRoll:roll,lastRollBy:user.uid,turnIndex:winner?idx:(collision?idx:nextIndex),turnUid:winner?user.uid:(collision?user.uid:players[nextIndex].uid),turnMessage:"Spieler "+(idx+1)+": "+event+(collision?" Glücksrad gegen "+collision.name+"!":""),winnerUid:winner||"",duel});
-    });
-  }catch(e){$("gameMessage").textContent="Zug fehlgeschlagen: "+(e.message||"Unbekannter Fehler");updateGameUI()}
-};
 function initBoard3D(){gameStarted=true;drawBoard();window.addEventListener("resize",drawBoard);}
 function drawBoard(){
  const canvas=$("board3d");if(!canvas||!roomData)return;
