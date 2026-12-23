@@ -157,7 +157,9 @@ let lastShownCardMessage="";
 let endShownFor="",endReturnTimer=null;
 function showEndScreen(){
  const winnerUid=roomData?.winnerUid;if(!winnerUid)return;
- const endKey=roomId+":"+winnerUid;if(endShownFor===endKey)return;endShownFor=endKey;
+ const endKey=roomId+":"+winnerUid;
+ if(endShownFor!==endKey){
+ endShownFor=endKey;
  const overlay=$("endOverlay");
  overlay.classList.remove("loser");overlay.classList.add("show");
  const didWin=winnerUid===user?.uid;
@@ -167,8 +169,18 @@ function showEndScreen(){
  const confetti=$("endConfetti");confetti.replaceChildren();
  for(let i=0;i<42;i++){const bit=document.createElement("i");bit.style.setProperty("--x",(Math.random()*100)+"%");bit.style.setProperty("--c",["#f2d48e","#e8c879","#7ebd86","#72b7d5","#c58bd8"][i%5]);bit.style.setProperty("--d",(2.3+Math.random()*2.2)+"s");bit.style.setProperty("--delay",(Math.random()*1.8)+"s");bit.style.setProperty("--r",(Math.random()*360)+"deg");confetti.append(bit)}
  playGameSound("win");
+ }
+ // Keep the return scheduled even if another room snapshot arrives during the end screen.
  if(endReturnTimer)clearTimeout(endReturnTimer);
- endReturnTimer=setTimeout(()=>leaveToMenu(true),4000);
+ endReturnTimer=setTimeout(()=>{
+  endReturnTimer=null;
+  try{leaveToMenu(true)}finally{
+   $("endOverlay")?.classList.remove("show");
+   $("game")?.classList.add("hidden");
+   $("lobby")?.classList.add("hidden");
+   $("home")?.classList.remove("hidden");
+  }
+ },5000);
 }
 $("endBack").onclick=()=>{leaveToMenu(true)};
 function updateGameUI(){
