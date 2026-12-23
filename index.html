@@ -14,7 +14,7 @@
 </style></head><body><div id="loadingScreen"><div class="loadingCard"><div class="loadingMark">TURNMASTERS</div><div class="loadingTitle" id="loadingTitle">SPIEL WIRD GELADEN</div><div class="loadingStatus" id="loadingStatus">Bitte warten …</div><div class="loadingNumber hidden" id="loadingNumber">5</div><div class="loadingTrack" id="loadingTrack"><div class="loadingFill"></div></div><div class="note" id="loadingFoot">Einen Moment bitte.</div></div></div><main class="startMain"><header class="startHeader"><div class="brand">DAS PRIVATE FAMILIENSPIEL</div><h1>TURN<span>MASTERS</span></h1><div class="tag">JEDER ZUG ZÄHLT.</div></header>
 <section class="panel startPanel" id="home"><div class="heroIcon" aria-hidden="true"><span>🎲</span></div><div class="startEyebrow">DEIN SPIEL. DEINE RUNDE.</div><h2>Bereit für die nächste Runde?</h2><p class="startLead">Erstelle einen privaten Spielraum und spiele gemeinsam mit Familie und Freunden.</p><div class="startFeatures"><div><strong>2–10</strong><small>Spieler</small></div><div><strong>LIVE</strong><small>Gemeinsam spielen</small></div><div><strong>QR</strong><small>Schnell beitreten</small></div></div><div class="startActions"><button id="create"><span>＋</span> Raum erstellen</button><button class="secondary" id="scan"><span>▦</span> Mit QR-Code beitreten</button></div><div id="scanner" class="hidden"><p id="scanHint" class="note">QR-Code mittig in den markierten Rahmen halten. Er wird automatisch erkannt.</p><div class="scanViewport"><video id="camera" playsinline></video><div class="scanFrame"><i></i></div></div><p id="scanStatus" class="note">Scanner wird vorbereitet …</p><button class="secondary" id="stopScan">Scanner schließen</button></div><p id="message"></p><p class="note startNote">Spielernamen werden automatisch vergeben. Keine Registrierung erforderlich.</p></section><footer class="startFooter">TURNMASTERS <span>•</span> EVERY TURN COUNTS</footer>
 <section class="panel hidden" id="lobby"><h2>Warteraum</h2><p class="muted">Raumcode: <strong id="shownCode"></strong></p><div class="grid" id="slots"></div><p class="note">Deine Spielfarbe:</p><div class="actions" id="colorChoices"></div><div class="invite"><img id="qr" alt="QR-Code zum Beitreten"><div><strong>Mit dem Handy scannen</strong><p class="note">Der QR-Code öffnet TURNMASTERS mit diesem Raumcode.</p><button class="secondary" id="copy">Code kopieren</button></div></div><div class="actions"><button class="secondary" id="ready">Bereit</button><button id="start" disabled>Spiel eröffnen (Host)</button></div><p id="lobbyMessage" class="note"></p><p class="note" id="lobbyNote">Der Host kann starten, sobald mindestens zwei Spieler im Raum sind und alle bereit sind.</p></section>
-<section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span></div><div class="grid" id="gameScore"></div><canvas id="board3d"></canvas><div class="actions"><button id="rollDice">🎲 Würfeln</button><button id="riskButton" class="secondary">🎡 Risiko</button><button class="secondary" id="backMenu">Zurück zum Menü</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><p class="note" id="gameWinner"></p><div id="cardFlash" aria-live="polite"><div class="cardFlashInner"><div id="cardFlashIcon">🃏</div><div id="cardFlashTitle">AKTIONSKARTE</div><div id="cardFlashText"></div></div></div><div id="endOverlay" aria-live="assertive"><div id="endConfetti"></div><div id="endPanel"><span id="endIcon">🏆</span><div id="endTitle">SIEG!</div><div id="endText"></div><div class="actions" style="justify-content:center"><button id="endBack" class="secondary">Zurück zum Menü</button></div></div></div><div id="riskOverlay" aria-live="polite"><div id="riskPanel"><h2>🎡 RISIKO-RAD</h2><p class="note">Alles oder nichts. Dein Einsatz: ein Zug!</p><div id="riskWheelWrap"><div id="riskPointer"></div><div id="riskWheel"><div class="riskLabel good">+10<br>FELDER</div><div class="riskLabel bad">ZURÜCK<br>AUF START</div></div></div><div id="riskResult">Das Rad wartet auf dich …</div><p class="note">Eine Hälfte bringt dich 10 Felder vor. Die andere setzt dich auf Feld 0 zurück.</p></div></div></section>
+<section class="panel hidden" id="game"><h2>TURNMASTERS – Das Spiel</h2><div id="gameHud"><span id="turnInfo">Warte auf Spieler …</span><span id="diceResult">🎲 –</span></div><div class="grid" id="gameScore"></div><canvas id="board3d"></canvas><div class="actions"><button id="rollDice">🎲 Würfeln</button><button id="riskButton" class="secondary">🎡 Risiko</button><button class="secondary" id="backMenu">Zurück zum Menü</button></div><p id="gameMessage" class="note">Der aktive Spieler würfelt.</p><div id="endOverlay" aria-live="assertive"><div id="endConfetti"></div><div id="endPanel"><span id="endIcon">🏆</span><div id="endTitle">SIEG!</div><div id="endText"></div><div class="actions" style="justify-content:center"><button id="endBack" class="secondary">Zurück zum Menü</button></div></div></div><div id="riskOverlay" aria-live="polite"><div id="riskPanel"><h2>🎡 RISIKO-RAD</h2><p class="note">Alles oder nichts. Dein Einsatz: ein Zug!</p><div id="riskWheelWrap"><div id="riskPointer"></div><div id="riskWheel"><div class="riskLabel good">+10<br>FELDER</div><div class="riskLabel bad">ZURÜCK<br>AUF START</div></div></div><div id="riskResult">Das Rad wartet auf dich …</div><p class="note">Eine Hälfte bringt dich 10 Felder vor. Die andere setzt dich auf Feld 0 zurück.</p></div></div></section>
 </main>
 <script>
 (function(){
@@ -140,28 +140,16 @@ function startCountdown(endAt){
   const overlay=$("loadingScreen");overlay.classList.remove("hidden");$("loadingTitle").textContent="GLEICH GEHT’S LOS";$("loadingStatus").textContent="Das Spiel startet in …";$("loadingTrack").classList.add("hidden");$("loadingNumber").classList.remove("hidden");$("loadingFoot").textContent="Macht euch bereit!";
   const tick=()=>{const left=Math.max(0,Math.ceil((countdownTarget-Date.now())/1000));$("loadingNumber").textContent=String(left);if(left<=0){clearInterval(countdownTimer);countdownTimer=null;window.hideLoading();if(roomData?.hostUid===user?.uid&&roomData?.state==="countdown")updateDoc(doc(db,"rooms",roomId),{state:"starting",turnMessage:"Los geht’s! Spieler 1 ist am Zug."}).catch(e=>{$("gameMessage").textContent=e.message});}};tick();countdownTimer=setInterval(tick,100);
 }
-let lastShownCardMessage="";let cardFlashTimer=null;
-function hideCardFlash(){const el=$("cardFlash");if(cardFlashTimer){clearTimeout(cardFlashTimer);cardFlashTimer=null;}if(el){el.classList.remove("show");el.style.display="none";}}
-function showCardFlash(message){
- const gameEl=$("game"),el=$("cardFlash");
- if(!gameEl||gameEl.classList.contains("hidden")||!roomData||!el){hideCardFlash();return;}
- const match=message.match(/🃏\s*([^!]+)!\s*([^.]*(?:\+\d+|−\d+|Positionen|getauscht|Felder)[^.]*)/);
- const name=match?match[1].trim():"Aktionskarte",detail=match?match[2].trim():message;
- $("cardFlashTitle").textContent=name.toUpperCase();$("cardFlashText").textContent=detail;$("cardFlashIcon").textContent=name==="Turbo-Karte"?"🚀":"🃏";
- if(cardFlashTimer)clearTimeout(cardFlashTimer);
- el.style.display="flex";el.classList.add("show");
- cardFlashTimer=setTimeout(()=>{el.classList.remove("show");el.style.display="none";cardFlashTimer=null;},1900);
-}
+let lastShownCardMessage="";
 let endShownFor="",endReturnTimer=null;
 function showEndScreen(){
- const winnerUid=roomData?.winnerUid;if(!winnerUid||endShownFor===winnerUid)return;
+ const winnerUid=roomData?.winnerUid;if(!winnerUid||winnerUid!==user?.uid||endShownFor===winnerUid)return;
  endShownFor=winnerUid;
- const won=winnerUid===user?.uid,overlay=$("endOverlay");
- overlay.classList.toggle("loser",!won);overlay.classList.add("show");
- $("endIcon").textContent=won?"🏆":"💔";
- $("endTitle").textContent=won?"DU HAST GEWONNEN!":"DIE RUNDE IST VORBEI";
- const winnerIndex=players.findIndex(p=>p.uid===winnerUid);
- $("endText").textContent=won?"Fantastisch! Du hast das Ziel erreicht.":"Spieler "+(winnerIndex+1)+" hat gewonnen. Beim nächsten Mal klappt es vielleicht!";
+ const overlay=$("endOverlay");
+ overlay.classList.remove("loser");overlay.classList.add("show");
+ $("endIcon").textContent="🏆";
+ $("endTitle").textContent="DU HAST GEWONNEN!";
+ $("endText").textContent="Fantastisch! Du hast das Ziel erreicht.";
  const confetti=$("endConfetti");confetti.replaceChildren();
  for(let i=0;i<42;i++){const bit=document.createElement("i");bit.style.setProperty("--x",(Math.random()*100)+"%");bit.style.setProperty("--c",["#f2d48e","#e8c879","#7ebd86","#72b7d5","#c58bd8"][i%5]);bit.style.setProperty("--d",(2.3+Math.random()*2.2)+"s");bit.style.setProperty("--delay",(Math.random()*1.8)+"s");bit.style.setProperty("--r",(Math.random()*360)+"deg");confetti.append(bit)}
  playGameSound(won?"win":"lose");
@@ -174,9 +162,8 @@ function updateGameUI(){
   const idx=roomData.turnIndex||0,active=players[idx],mine=active?.uid===user?.uid;
   $("turnInfo").textContent=roomData.state==="finished"?"Spiel beendet":active?("Am Zug: Spieler "+(idx+1)):"Warte auf Spieler …";
   $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
-  $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){showCardFlash(roomData.turnMessage);playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
-  $("gameWinner").textContent=roomData.winnerUid?"🏆 Gewinner: Spieler "+(players.findIndex(p=>p.uid===roomData.winnerUid)+1):"";
-   if(roomData.winnerUid)showEndScreen();
+  $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
+  if(roomData.winnerUid===user?.uid)showEndScreen();
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid;
   $("riskButton").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!riskBusy;
   $("gameScore").replaceChildren();
@@ -288,7 +275,7 @@ function drawBoard(){
  const active=players[roomData.turnIndex||0];
  if(active){ctx.fillStyle="#ffffffcc";ctx.font="700 11px system-ui";ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("AM ZUG: SPIELER "+((roomData.turnIndex||0)+1),12,10)}
 }
-function leaveToMenu(skipConfirm=false){if(!skipConfirm&&!confirm("Zurück zum Menü? Du verlässt die aktuelle Partie auf diesem Gerät."))return;if(endReturnTimer){clearTimeout(endReturnTimer);endReturnTimer=null;}if(roomUnsub)roomUnsub();if(playerUnsub)playerUnsub();roomUnsub=null;playerUnsub=null;roomId=null;roomData=null;players=[];gameStarted=false;endShownFor="";history.replaceState(null,"",location.pathname);if(countdownTimer)clearInterval(countdownTimer);window.hideLoading();$("endOverlay").classList.remove("show");$("game").classList.add("hidden");$("lobby").classList.add("hidden");$("home").classList.remove("hidden");hideCardFlash();lastShownCardMessage="";$("message").textContent="";}
+function leaveToMenu(skipConfirm=false){if(!skipConfirm&&!confirm("Zurück zum Menü? Du verlässt die aktuelle Partie auf diesem Gerät."))return;if(endReturnTimer){clearTimeout(endReturnTimer);endReturnTimer=null;}if(roomUnsub)roomUnsub();if(playerUnsub)playerUnsub();roomUnsub=null;playerUnsub=null;roomId=null;roomData=null;players=[];gameStarted=false;endShownFor="";history.replaceState(null,"",location.pathname);if(countdownTimer)clearInterval(countdownTimer);window.hideLoading();$("endOverlay").classList.remove("show");$("game").classList.add("hidden");$("lobby").classList.add("hidden");$("home").classList.remove("hidden");lastShownCardMessage="";$("message").textContent="";}
 $("backMenu").onclick=()=>leaveToMenu(false);
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say("Raumcode kopiert.")}catch{say("Raumcode: "+roomId)}};
 
