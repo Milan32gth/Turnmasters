@@ -258,20 +258,34 @@ $("rollDice").onclick=async()=>{
   }catch(e){$("gameMessage").textContent="Zug fehlgeschlagen: "+(e.message||"Unbekannter Fehler");updateGameUI()}
 };
 function nextActiveIndex(data,fromIndex){const eliminated=data.eliminated||{};for(let step=1;step<=players.length;step++){const i=(fromIndex+step)%players.length;if(!eliminated[players[i].uid])return i;}return fromIndex;}
-let collisionSpinBusy=false;
+let collisionSpinBusy=false,collisionAnimationId="";
 function renderDuel(){
  const d=roomData?.duel,overlay=$("collisionOverlay");
  if(!overlay)return;
- if(!d||d.status!=="choosing"||!d.aUid||!d.bUid){overlay.classList.remove("show");return;}
+ if(!d||!["choosing","spinning"].includes(d.status)||!d.aUid||!d.bUid){overlay.classList.remove("show");collisionSpinBusy=false;return;}
  overlay.classList.add("show");
  const a=players.find(p=>p.uid===d.aUid),b=players.find(p=>p.uid===d.bUid);
  const aIndex=players.findIndex(p=>p.uid===d.aUid)+1,bIndex=players.findIndex(p=>p.uid===d.bUid)+1;
  $("collisionLabelA").innerHTML="BYE<br>SPIELER "+(aIndex||1);
  $("collisionLabelB").innerHTML="BYE<br>SPIELER "+(bIndex||2);
- $("collisionIntro").textContent=(a?.name||"Spieler "+aIndex)+" gegen "+(b?.name||"Spieler "+bIndex)+". Das Rad bestimmt, wer auf START zurückmuss.";
+ $("collisionIntro").textContent=(a?.name||"Spieler "+aIndex)+" gegen "+(b?.name||"Spieler "+bIndex)+". Das Rad bestimmt zufällig, wer auf START zurückmuss.";
  const isActive=roomData.turnUid===user?.uid&&(d.aUid===user?.uid||d.bUid===user?.uid);
- $("collisionStatus").textContent=isActive?"Du bist dran. Drehe das Rad.":"Warte auf den aktiven Spieler, der das Rad dreht.";
- $("collisionSpin").style.display=isActive?"inline-block":"none";
+ if(d.status==="spinning"){
+  $("collisionStatus").textContent="🎡 Das Glücksrad dreht sich für beide Spieler …";
+  $("collisionSpin").style.display="none";
+  if(d.spinId&&d.spinId!==collisionAnimationId){
+   collisionAnimationId=d.spinId;collisionSpinBusy=true;
+   const wheel=$("collisionWheel");
+   wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
+   wheel.style.transition="transform 4s cubic-bezier(.12,.72,.08,1)";
+   wheel.style.transform="rotate("+d.rotationDeg+"deg)";
+   playGameSound("dice");
+  }
+  return;
+ }
+ const canSpin=isActive&&d.status==="choosing";
+ $("collisionStatus").textContent=canSpin?"Du bist dran. Drehe das Rad.":"Warte auf den aktiven Spieler, der das Rad dreht.";
+ $("collisionSpin").style.display=canSpin?"inline-block":"none";
  $("collisionSpin").disabled=collisionSpinBusy;
 }
 async function resolveCollisionWheel(){
@@ -279,25 +293,29 @@ async function resolveCollisionWheel(){
  const d=roomData?.duel;
  if(!d||d.status!=="choosing"||![d.aUid,d.bUid].includes(user?.uid)||roomData.turnUid!==user.uid)return;
  collisionSpinBusy=true;
- const wheel=$("collisionWheel"),status=$("collisionStatus"),button=$("collisionSpin");
- button.disabled=true;status.textContent="Das Rad dreht sich …";
- wheel.style.transition="none";wheel.style.transform="rotate(0deg)";void wheel.offsetWidth;
- const random=new Uint32Array(1);crypto.getRandomValues(random);
+ const button=$("collisionSpin"),status=$("collisionStatus");
+ button.disabled=true;status.textContent="Das Rad wird gestartet …";
+ const random=new Uint32Array(2);crypto.getRandomValues(random);
  const loserUid=(random[0]&1)===0?d.aUid:d.bUid;
- const loserIndex=players.findIndex(p=>p.uid===loserUid)+1;
- const target=loserUid===d.aUid?270:90;
- wheel.style.transition="transform 4s cubic-bezier(.12,.72,.08,1)";
- wheel.style.transform="rotate("+(360*6+target)+"deg)";
- playGameSound("dice");
- await new Promise(resolve=>setTimeout(resolve,4100));
- let resolved=false;
+ const sectorCenter=loserUid===d.aUid?90:270;
+ const withinSector=(random[1]%101)-50;
+ const rotationDeg=360*6+sectorCenter+withinSector;
+ const spinId=user.uid+"_"+Date.now()+"_"+random[0];
  try{
   await runTransaction(db,async tx=>{
    const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
    if(!snap.exists())throw Error("Spielraum nicht gefunden.");
    const data=snap.data(),activeDuel=data.duel;
    if(!activeDuel||activeDuel.status!=="choosing"||![activeDuel.aUid,activeDuel.bUid].includes(user.uid)||data.turnUid!==user.uid)throw Error("Dieses Glücksrad ist nicht mehr aktiv oder du bist nicht an der Reihe.");
-   const loser=(random[0]&1)===0?activeDuel.aUid:activeDuel.bUid;
+   tx.update(ref,{duel:{...activeDuel,status:"spinning",spinId,loserUid,rotationDeg}});
+  });
+  await new Promise(resolve=>setTimeout(resolve,4300));
+  await runTransaction(db,async tx=>{
+   const ref=doc(db,"rooms",roomId),snap=await tx.get(ref);
+   if(!snap.exists())throw Error("Spielraum nicht gefunden.");
+   const data=snap.data(),activeDuel=data.duel;
+   if(!activeDuel||activeDuel.status!=="spinning"||activeDuel.spinId!==spinId||data.turnUid!==user.uid)throw Error("Die Glücksrad-Drehung wurde bereits beendet oder geändert.");
+   const loser=activeDuel.loserUid;
    const positions={...(data.positions||{}),[loser]:0};
    const idx=Number.isInteger(data.turnIndex)?data.turnIndex:0;
    const nextIndex=nextActiveIndex(data,idx);
@@ -307,13 +325,11 @@ async function resolveCollisionWheel(){
     turnMessage:"🎡 Glücksrad: Spieler "+(players.findIndex(p=>p.uid===loser)+1)+" muss zurück auf START und von vorne anfangen."
    });
   });
-  resolved=true;
-  status.textContent="BYE SPIELER "+loserIndex+" – zurück auf START!";
   playGameSound("lose");
- }catch(e){status.textContent=e.message;button.disabled=false;}
- await new Promise(resolve=>setTimeout(resolve,1600));
- if(resolved){$("collisionOverlay").classList.remove("show");wheel.style.transition="none";wheel.style.transform="rotate(0deg)";collisionSpinBusy=false;updateGameUI();}
- else{collisionSpinBusy=false;renderDuel();}
+ }catch(e){
+  $("collisionStatus").textContent="Glücksrad-Fehler: "+(e.message||"Bitte erneut versuchen.");
+  collisionSpinBusy=false;button.disabled=false;
+ }
 }
 $("collisionSpin").onclick=resolveCollisionWheel;
 function initBoard3D(){gameStarted=true;drawBoard();window.addEventListener("resize",drawBoard);}
