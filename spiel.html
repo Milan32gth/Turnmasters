@@ -173,7 +173,8 @@ function showEndScreen(){
   }
  },5000);
 }
-$("endBack").onclick=()=>{leaveToMenu(true)};\n$("leaveGameMenu").onclick=()=>{leaveToMenu(false)};
+$("endBack").onclick=()=>{leaveToMenu(true)};
+$("leaveGameMenu").onclick=()=>{leaveToMenu(false)};
 function updateGameUI(){
   if(!$("game")||$("game").classList.contains("hidden")||!roomData)return;
   const idx=roomData.turnIndex||0,active=players[idx],mine=active?.uid===user?.uid;
