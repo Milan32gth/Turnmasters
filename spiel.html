@@ -313,4 +313,6 @@ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);say(
 
 window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=document.getElementById("message");if(startupMessage)startupMessage.textContent="";
 
-})().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});</script></body></html>
+})().catch(error=>{const m=document.getElementById("message");if(m)m.textContent="Spielsteuerung konnte nicht starten: "+(error&&error.message?error.message:String(error));});
+$("riskButton")?.addEventListener("click",()=>{const count=(((roomData?.positions||{}).__riskUses||{})[user?.uid]||0);if(count>=5){$("gameMessage").textContent="Du hast zu oft Risiko gedrückt.";}} ,true);
+</script></body></html>
