@@ -511,7 +511,6 @@ window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=d
   });
  }
 })();
-</script>
 
 /* TURNMASTERS menu preferences */
 (function(){
@@ -529,4 +528,6 @@ window.__turnmastersModuleReady=true;window.hideLoading();const startupMessage=d
  language.addEventListener("change",()=>{localStorage.setItem("tm-language",language.value);const en=language.value==="en";document.documentElement.lang=en?"en":"de";$("previewHint").textContent=en?"Choose a world. It will be used when you create a room.":"Wähle deine Welt. Sie wird beim Erstellen des Raums übernommen.";$("settingsTitle").textContent=en?"Settings":"Einstellungen";$("openSettings").textContent=en?"⚙ Settings":"⚙ Einstellungen";$("create").innerHTML=en?"<span>＋</span> Create room":"<span>＋</span> Raum erstellen";$("scan").innerHTML=en?"<span>▦</span> Join with QR code":"<span>▦</span> Mit QR-Code beitreten";});language.dispatchEvent(new Event("change"));
  const create=$("create");create.addEventListener("click",()=>{const sel=$("worldSelect");if(sel)sel.value=chosen;});
 })();
+</script>
+
 </body></html>
