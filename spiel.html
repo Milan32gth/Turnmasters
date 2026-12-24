@@ -154,6 +154,7 @@ function showEndScreen(){
  const overlay=$("endOverlay");
  overlay.classList.remove("loser");overlay.classList.add("show");
  const didWin=winnerUid===user?.uid;
+ if(didWin){const rankRef=doc(db,"leaderboard",user.uid);runTransaction(db,async tx=>{const snap=await tx.get(rankRef);const old=snap.exists()?snap.data():{};tx.set(rankRef,{name:players.find(p=>p.uid===user.uid)?.name||"Spieler",wins:(old.wins||0)+1,updatedAt:serverTimestamp()},{merge:true});}).catch(e=>console.warn("Rangliste:",e.message));}
  $("endIcon").textContent=didWin?"🏆":"🎉";
  $("endTitle").textContent=didWin?"DU HAST GEWONNEN!":"RUNDE BEENDET!";
  $("endText").textContent=didWin?"Fantastisch! Du hast das Ziel erreicht.":(players.find(p=>p.uid===winnerUid)?.name||"Ein Mitspieler")+" hat gewonnen. Du kehrst gleich mit allen anderen zum Menü zurück.";
