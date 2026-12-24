@@ -191,7 +191,7 @@ function updateGameUI(){
   renderDuel();
   $("turnInfo").textContent=roomData.state==="finished"?"Spiel beendet":active?("Am Zug: Spieler "+(idx+1)):"Warte auf Spieler …";
   $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
-  const ownRiskCount=((roomData.positions||{}).__riskUses||{})[user?.uid]||0;$("riskCountValue").textContent=ownRiskCount+"/3";$("riskTaskCount").textContent="DEIN RISIKO: "+ownRiskCount+"/3";
+  const ownRiskCount=((roomData.positions||{}).__riskUses||{})[user?.uid]||0;$("riskCountValue").textContent=ownRiskCount+"/5";$("riskTaskCount").textContent="DEIN RISIKO: "+ownRiskCount+"/5";
   $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
   if(roomData.winnerUid)showEndScreen();else if(endShownFor||$("endOverlay").classList.contains("show"))resetEndScreen();
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!roomData.duel;
@@ -222,7 +222,7 @@ $("riskButton").onclick=async()=>{
    const data=snap.data(),idx=Number.isInteger(data.turnIndex)?data.turnIndex:0,active=players[idx];
    if(data.state!=="starting"||!active||active.uid!==user.uid||(data.turnUid&&data.turnUid!==user.uid)||data.winnerUid)throw Error("Du bist gerade nicht an der Reihe.");
    const positions={...(data.positions||{})},old=positions[user.uid]||0;
-    const riskUses={...(positions.__riskUses||{})};riskUses[user.uid]=(riskUses[user.uid]||0)+1;positions.__riskUses=riskUses;
+    const riskUses={...(positions.__riskUses||{})};if((riskUses[user.uid]||0)>=5)throw Error("Du hast zu oft Risiko gedrückt.");riskUses[user.uid]=(riskUses[user.uid]||0)+1;positions.__riskUses=riskUses;
     let next=win?Math.min(80,old+10):0;let message=win?"🎡 Risiko: Glück gehabt! +10 Felder!":"🎡 Risiko: Pech gehabt! Zurück auf START – du beginnst von vorn.";
     let winner="";
     if(swap){const eliminated=data.eliminated||{};const candidates=players.filter(p=>p.uid!==user.uid&&!eliminated[p.uid]);if(!candidates.length)throw Error("Es gibt keine aktive Person zum Tauschen.");const pick=crypto.getRandomValues(new Uint32Array(1))[0]%candidates.length;const other=candidates[pick];const otherPosition=positions[other.uid]||0;positions[user.uid]=otherPosition;positions[other.uid]=old;next=otherPosition;message="🔄 Risiko: Du hast mit "+other.name+" die Plätze getauscht!";}if(next>=80){if(riskUses[user.uid]>=3){next=80;winner=user.uid;message+=" Du hast mindestens 3 Risiko-Einsätze – Ziel erreicht!";}else{next=0;message+=" Du brauchst mindestens 3 Risiko-Einsätze. Automatisch zurück auf START!";}}positions[user.uid]=next;
@@ -231,7 +231,7 @@ $("riskButton").onclick=async()=>{
   });
   result.textContent=swap?"🔄 PLÄTZE GETAUSCHT!":win?"🎉 +10 FELDER!":"💥 ZURÜCK AUF START!";
   playGameSound("risk");
- }catch(e){result.textContent="Fehler: "+(e.code||"")+" "+(e.message||"Unbekannter Fehler");$("gameMessage").textContent="Risiko fehlgeschlagen: "+(e.code||"")+" "+(e.message||"Unbekannter Fehler")}
+ }catch(e){const errorMessage=e.message||"Unbekannter Fehler";result.textContent=errorMessage;$("gameMessage").textContent=errorMessage;}
  await new Promise(resolve=>setTimeout(resolve,1500));
  overlay.classList.remove("show");wheel.style.transition="none";wheel.style.transform="rotate(0deg)";
  riskBusy=false;updateGameUI();
