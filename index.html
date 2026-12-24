@@ -203,6 +203,8 @@ function updateGameUI(){
 let riskBusy=false;
 $("riskButton").onclick=async()=>{
  if(riskBusy)return;
+ const currentRiskCount=(((roomData?.positions||{}).__riskUses||{})[user?.uid]||0);
+ if(currentRiskCount>=5){$("gameMessage").textContent="Du hast zu oft Risiko gedrückt.";return;}
  riskBusy=true;$("rollDice").disabled=true;$("riskButton").disabled=true;
  const wheel=$("riskWheel"),overlay=$("riskOverlay"),result=$("riskResult");
  overlay.classList.add("show");result.textContent="Das Glück entscheidet …";
