@@ -396,8 +396,7 @@ function drawBoard(){
   // Deep space: star field, nebula clouds and ringed planets.
   for(let i=0;i<150;i++){const x=(i*173+31)%w,y=(i*97+19)%h;ctx.globalAlpha=.22+(i%5)*.12;ctx.fillStyle=i%7===0?"#ffe9a8":"#ffffff";ctx.beginPath();ctx.arc(x,y,i%11===0?2.2:1,0,Math.PI*2);ctx.fill();}
   for(let i=0;i<7;i++){const x=(i*137+40)%w,y=(i*83+55)%h;ctx.globalAlpha=.09;ctx.fillStyle=["#8a52d8","#3e78c8","#c34c9b"][i%3];ctx.beginPath();ctx.ellipse(x,y,55+i%3*24,25+i%2*20,i*.4,0,Math.PI*2);ctx.fill();}
-  [[w*.19,h*.22,Math.min(w,h)*.075,"#d18bff"],[w*.82,h*.72,Math.min(w,h)*.105,"#4f9bdc"],[w*.78,h*.18,Math.min(w,h)*.045,"#f2c77b"]].forEach(([x,y,r,col])=>{ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.35;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x-r*.28,y-r*.28,r*.24,0,Math.PI*2);ctx.fill();
-  for(let c=0;c<5;c++){const a=c*1.31+i*.7,rr=r*(1.25+(c%2)*.35);ctx.globalAlpha=.72;ctx.fillStyle=c%2?"#a7a0d8":"#8e8aa9";ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,r*.10,0,Math.PI*2);ctx.fill();}});
+  [[w*.19,h*.22,Math.min(w,h)*.075,"#d18bff"],[w*.82,h*.72,Math.min(w,h)*.105,"#4f9bdc"],[w*.78,h*.18,Math.min(w,h)*.045,"#f2c77b"]].forEach(([x,y,r,col])=>{ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#ffffff99";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r*1.65,r*.48,-.35,0,Math.PI*2);ctx.stroke();});
  }else if(theme==="lava"){
   // Dramatic volcanic caldera, glowing lava channels, smoke and flying sparks.
   ctx.globalAlpha=1;
@@ -456,7 +455,7 @@ function drawBoard(){
  for(let n=0;n<80;n++){
   const row=Math.floor(n/cols),rawCol=n%cols,col=row%2===0?rawCol:cols-1-rawCol;
   let x=margin+col*(tileW+gap)+tileW/2,y=margin+row*(tileH+gap)+tileH/2;
-  if(theme==="space"){const t=n/79;x=margin+tileW/2+t*(w-2*margin-tileW);y=h*.50+Math.sin(t*Math.PI*5.2)*h*.29+Math.sin(t*Math.PI*11)*h*.045;}
+  if(theme==="space"){const t=n/79,a=-Math.PI/2+t*Math.PI*7.2,r=.13+.84*t;x=w/2+Math.cos(a)*w*.42*r;y=h/2+Math.sin(a)*h*.42*r;}
   else if(theme==="lava"){y+=Math.sin(col*.9+row*.7)*Math.min(15,tileH*.25);x+=Math.sin(row*.8)*7;}
   else if(theme==="ice"){x+=(row%2?tileW*.22:-tileW*.08);y+=Math.sin(col*.75)*4;}
   else if(theme==="forest"){x+=Math.sin(row*.85)*Math.min(18,tileW*.32);y+=Math.sin(col*.65+row)*5;}
