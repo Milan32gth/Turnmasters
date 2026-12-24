@@ -150,12 +150,13 @@ function showGame(){
   updateGameUI();
 }
 function startCountdown(endAt){
-  if(countdownTimer)clearInterval(countdownTimer);countdownTarget=endAt;
+  resetEndScreen();if(countdownTimer)clearInterval(countdownTimer);countdownTarget=endAt;
   const overlay=$("loadingScreen");overlay.classList.remove("hidden");$("loadingTitle").textContent="GLEICH GEHT’S LOS";$("loadingStatus").textContent="Das Spiel startet in …";$("loadingTrack").classList.add("hidden");$("loadingNumber").classList.remove("hidden");$("loadingFoot").textContent="Macht euch bereit!";
   const tick=()=>{const left=Math.max(0,Math.ceil((countdownTarget-Date.now())/1000));$("loadingNumber").textContent=String(left);if(left<=0){clearInterval(countdownTimer);countdownTimer=null;window.hideLoading();if(roomData?.hostUid===user?.uid&&roomData?.state==="countdown")updateDoc(doc(db,"rooms",roomId),{state:"starting",turnMessage:"Los geht’s! Spieler 1 ist am Zug."}).catch(e=>{$("gameMessage").textContent=e.message});}};tick();countdownTimer=setInterval(tick,100);
 }
 let lastShownCardMessage="";
 let endShownFor="",endReturnTimer=null;
+function resetEndScreen(){if(endReturnTimer){clearTimeout(endReturnTimer);endReturnTimer=null;}endShownFor="";const overlay=$("endOverlay");overlay?.classList.remove("show","loser");if($("endTitle"))$("endTitle").textContent="";if($("endText"))$("endText").textContent="";if($("endIcon"))$("endIcon").textContent="";$("endConfetti")?.replaceChildren();}
 function showEndScreen(){
  const winnerUid=roomData?.winnerUid;if(!winnerUid)return;
  const endKey=roomId+":"+winnerUid;
