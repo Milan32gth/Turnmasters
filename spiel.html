@@ -181,7 +181,7 @@ function updateGameUI(){
   $("diceResult").textContent=roomData.lastRoll?"🎲 "+roomData.lastRoll:"🎲 –";
   const ownRiskCount=((roomData.positions||{}).__riskUses||{})[user?.uid]||0;$("riskCountValue").textContent=ownRiskCount+"/3";$("riskTaskCount").textContent="DEIN RISIKO: "+ownRiskCount+"/3";
   $("gameMessage").textContent=roomData.turnMessage||"Der aktive Spieler würfelt.";if(roomData.turnMessage&&roomData.turnMessage!==lastShownCardMessage){lastShownCardMessage=roomData.turnMessage;if(roomData.turnMessage.includes("🃏")){playGameSound("card")}else if(roomData.turnMessage.includes("Risiko:"))playGameSound("risk");else if(roomData.turnMessage.includes("Zufallsereignis"))playGameSound("event");else if(roomData.turnMessage.includes("Ziel erreicht"))playGameSound("win");else if(roomData.lastRollBy)playGameSound("move")}
-  if(roomData.winnerUid)showEndScreen();
+  if(roomData.winnerUid)showEndScreen();else if(endShownFor||$("endOverlay").classList.contains("show"))resetEndScreen();
   $("rollDice").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!roomData.duel;
   $("riskButton").disabled=!mine||roomData.state!=="starting"||!!roomData.winnerUid||!!riskBusy||!!roomData.duel;
   $("gameScore").replaceChildren();
