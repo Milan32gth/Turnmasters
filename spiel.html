@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TURNMASTERS</title><meta name="theme-color" content="#10151c">
 <style>
-:root{color-scheme:dark;--gold:#d8b46a;--muted:#aab5c1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#293747,#10151c 65%);color:#f4f1e9;font-family:system-ui,Arial,sans-serif;min-height:100vh}main{width:min(900px,94vw);margin:auto;padding:30px 0 60px}.brand{text-align:center;color:var(--gold);letter-spacing:.28em;font-size:12px}h1{text-align:center;font-size:clamp(38px,8vw,72px);letter-spacing:.08em;margin:10px 0}.tag{text-align:center;color:var(--muted);letter-spacing:.18em;font-size:12px}.panel{background:linear-gradient(145deg,#202c38,#151d26);border:1px solid #53606d66;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0005;margin:24px auto;max-width:700px}h2{margin:0 0 14px}label{display:block;color:#c5ced6;font-size:13px;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #53606d;border-radius:10px;background:#0f151c;color:white;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:13px 17px;background:var(--gold);color:#1b1b1b;font-weight:750;cursor:pointer}button.secondary{background:#344352;color:white}button:disabled{opacity:.4}.muted,.note{color:var(--muted)}.note{font-size:12px;line-height:1.55}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{background:#111922;border:1px solid #465563;border-radius:12px;padding:14px}.slot small{display:block;color:var(--muted);margin-top:5px}.host{color:var(--gold)}.invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px}#qr{background:white;padding:8px;border-radius:8px;width:144px;height:144px}#message{min-height:20px;color:var(--gold);font-size:13px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+:root{color-scheme:dark;--gold:#d8b46a;--muted:#aab5c1}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#293747,#10151c 65%);color:#f4f1e9;font-family:system-ui,Arial,sans-serif;min-height:100vh}main{width:min(900px,94vw);margin:auto;padding:30px 0 60px}.brand{text-align:center;color:var(--gold);letter-spacing:.28em;font-size:12px}h1{text-align:center;font-size:clamp(38px,8vw,72px);letter-spacing:.08em;margin:10px 0}.tag{text-align:center;color:var(--muted);letter-spacing:.18em;font-size:12px}.panel{background:linear-gradient(145deg,#202c38,#151d26);border:1px solid #53606d66;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0005;margin:24px auto;max-width:700px}h2{margin:0 0 14px}label{display:block;color:#c5ced6;font-size:13px;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #53606d;border-radius:10px;background:#0f151c;color:white;font:inherit}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:10px;padding:13px 17px;background:var(--gold);color:#1b1b1b;font-weight:750;cursor:pointer}button.secondary{background:#344352;color:white}button:disabled{opacity:.4}.muted,.note{color:var(--muted)}.note{font-size:12px;line-height:1.55}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{background:#111922;border:1px solid #465563;border-radius:12px;padding:14px}.slot small{display:block;color:var(--muted);margin-top:5px}.host{color:var(--gold)}.invite{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px}#qr{background:white;padding:8px;border-radius:8px;width:144px;height:144px}#message{min-height:20px;color:var(--gold);font-size:13px}@media(max-width:520px){.grid{grid-template-columns:1fr}}\n#leaveGameMenu{background:#263f52;color:#fff;border:1px solid #d8b46a;box-shadow:0 4px 16px #0006}#game>.actions{position:relative;z-index:5}
 #game{max-width:1000px;position:relative}#board3d{width:100%;height:min(68vh,620px);min-height:360px;display:block;border-radius:14px;background:#17251f;overflow:hidden}#gameHud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0;color:var(--muted)}@media(max-width:520px){#board3d{height:58vh;min-height:330px}}
 #boardArea{display:flex;align-items:stretch;gap:14px}#boardArea #board3d{flex:1;min-width:0}#riskTask{width:172px;flex:0 0 172px;align-self:center;padding:16px 13px;border:1px solid #d8b46a88;border-radius:14px;background:linear-gradient(145deg,#293b4b,#111922);color:#f2d48e;text-align:center;box-shadow:0 10px 28px #0005}#riskTask strong{display:block;font-size:12px;letter-spacing:.18em;margin-bottom:10px}#riskTask span{display:block;color:#fff;font-weight:800;line-height:1.35}#riskTask small{display:block;margin-top:9px;color:#c5ced6;line-height:1.35}@media(max-width:650px){#boardArea{flex-direction:column}#riskTask{width:auto;flex:auto;align-self:stretch;padding:10px 14px}#riskTask strong{display:inline;margin-right:8px}#riskTask span{display:inline}#riskTask small{display:block;margin-top:4px}}
 
@@ -174,7 +174,7 @@ function showEndScreen(){
  },5000);
 }
 $("endBack").onclick=()=>{leaveToMenu(true)};
-$("leaveGameMenu").onclick=()=>{leaveToMenu(false)};
+$("leaveGameMenu").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();leaveToMenu(true)});
 function updateGameUI(){
   if(!$("game")||$("game").classList.contains("hidden")||!roomData)return;
   const idx=roomData.turnIndex||0,active=players[idx],mine=active?.uid===user?.uid;
@@ -294,14 +294,35 @@ function drawBoard(){
  // Atmosphere and world-specific scenery
  ctx.save();
  if(theme==="space"){
-  for(let i=0;i<95;i++){const x=(i*173+31)%w,y=(i*97+19)%h;ctx.fillStyle=i%5===0?"#ffe9a8":"#ffffff";ctx.globalAlpha=.25+(i%4)*.13;ctx.beginPath();ctx.arc(x,y,i%7===0?2:1,0,Math.PI*2);ctx.fill();}
-  [[w*.19,h*.22,Math.min(w,h)*.075,"#d18bff"],[w*.82,h*.72,Math.min(w,h)*.105,"#4f9bdc"],[w*.78,h*.18,Math.min(w,h)*.045,"#f2c77b"]].forEach(([x,y,r,c])=>{ctx.globalAlpha=.85;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#ffffff99";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,r*1.65,r*.48,-.35,0,Math.PI*2);ctx.stroke();});
+  // Deep space: star field, nebula clouds and ringed planets.
+  for(let i=0;i<150;i++){const x=(i*173+31)%w,y=(i*97+19)%h;ctx.globalAlpha=.22+(i%5)*.12;ctx.fillStyle=i%7===0?"#ffe9a8":"#ffffff";ctx.beginPath();ctx.arc(x,y,i%11===0?2.2:1,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<7;i++){const x=(i*137+40)%w,y=(i*83+55)%h;ctx.globalAlpha=.09;ctx.fillStyle=["#8a52d8","#3e78c8","#c34c9b"][i%3];ctx.beginPath();ctx.ellipse(x,y,55+i%3*24,25+i%2*20,i*.4,0,Math.PI*2);ctx.fill();}
+  [[w*.19,h*.22,Math.min(w,h)*.075,"#d18bff"],[w*.82,h*.72,Math.min(w,h)*.105,"#4f9bdc"],[w*.78,h*.18,Math.min(w,h)*.045,"#f2c77b"]].forEach(([x,y,r,col])=>{ctx.globalAlpha=.9;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#ffffff99";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,r*1.65,r*.48,-.35,0,Math.PI*2);ctx.stroke();});
  }else if(theme==="lava"){
-  for(let i=0;i<11;i++){const x=(i*131+47)%w,y=(i*197+60)%h;ctx.globalAlpha=.25;ctx.fillStyle="#ff4b1f";ctx.beginPath();ctx.ellipse(x,y,18+(i%3)*10,7+(i%2)*5,0,0,Math.PI*2);ctx.fill();}
-  ctx.globalAlpha=.8;ctx.fillStyle="#1a0b0a";ctx.beginPath();ctx.moveTo(w*.68,h*.38);ctx.lineTo(w*.77,h*.13);ctx.lineTo(w*.87,h*.38);ctx.closePath();ctx.fill();ctx.fillStyle="#ff6b2e";ctx.beginPath();ctx.moveTo(w*.75,h*.25);ctx.lineTo(w*.77,h*.13);ctx.lineTo(w*.8,h*.25);ctx.closePath();ctx.fill();
+  // Dramatic volcanic caldera, glowing lava channels, smoke and flying sparks.
+  ctx.globalAlpha=1;
+  const glow=ctx.createRadialGradient(w*.52,h*.56,5,w*.52,h*.56,Math.max(w,h)*.62);glow.addColorStop(0,"#a92d12");glow.addColorStop(.42,"#4a170f");glow.addColorStop(1,"#100809");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<7;i++){const x=i*w/6-w*.08,base=h*(.48+(i%3)*.035),peak=h*(.12+(i%4)*.045);ctx.fillStyle=i%2?"#1b1112":"#281316";ctx.beginPath();ctx.moveTo(x-w*.12,base);ctx.lineTo(x+w*.07,peak);ctx.lineTo(x+w*.19,base);ctx.closePath();ctx.fill();ctx.strokeStyle="#6c2619";ctx.lineWidth=3;ctx.stroke();}
+  // Main volcano and glowing crater
+  ctx.fillStyle="#130b0c";ctx.beginPath();ctx.moveTo(w*.28,h*.68);ctx.lineTo(w*.43,h*.22);ctx.lineTo(w*.49,h*.30);ctx.lineTo(w*.56,h*.17);ctx.lineTo(w*.74,h*.68);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#ff5b24";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.43,h*.22);ctx.lineTo(w*.49,h*.30);ctx.lineTo(w*.56,h*.17);ctx.stroke();
+  ctx.fillStyle="#ff9b35";ctx.beginPath();ctx.ellipse(w*.50,h*.25,w*.085,h*.025,0,0,Math.PI*2);ctx.fill();
+  // Lava river branches
+  for(let j=0;j<4;j++){ctx.beginPath();ctx.moveTo(w*(.48+j*.012),h*.28);for(let k=1;k<=8;k++){const y=h*(.28+k*.085);ctx.lineTo(w*(.48+j*.012+Math.sin(k*.9+j)*.045),y);}ctx.strokeStyle="#ff4a18";ctx.lineWidth=8-j;ctx.shadowColor="#ff5a16";ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#ffd15a";ctx.lineWidth=2;ctx.stroke();}
+  // Smoke columns and embers
+  for(let i=0;i<15;i++){const x=w*(.39+(i%5)*.055),y=h*(.06+(i%4)*.045),r=12+(i%4)*8;ctx.globalAlpha=.15+(i%3)*.06;ctx.fillStyle="#08090c";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<55;i++){const x=(i*71+17)%w,y=(i*113+23)%h;ctx.globalAlpha=.45+(i%4)*.12;ctx.fillStyle=i%3?"#ff8b2c":"#ffe18a";ctx.beginPath();ctx.arc(x,y,1.5+i%3,0,Math.PI*2);ctx.fill();}
  }else if(theme==="ice"){
-  ctx.globalAlpha=.45;for(let i=0;i<9;i++){const x=(i*139+20)%w,y=(i*181+20)%h,sz=22+(i%3)*12;ctx.fillStyle=i%2?"#e9fbff":"#83cce8";ctx.beginPath();ctx.moveTo(x,y-sz);ctx.lineTo(x+sz*.7,y+sz*.5);ctx.lineTo(x-sz*.7,y+sz*.5);ctx.closePath();ctx.fill();}
-  ctx.globalAlpha=.8;for(let i=0;i<24;i++){const x=(i*71+17)%w,y=(i*113+23)%h;ctx.strokeStyle="#e9fcff";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();}
+  // Frozen mountain valley, glacier crevasses, aurora and crystal clusters.
+  const aurora=ctx.createLinearGradient(0,0,w,h*.55);aurora.addColorStop(0,"#123c65");aurora.addColorStop(.45,"#287f9b");aurora.addColorStop(1,"#101f42");ctx.globalAlpha=.9;ctx.fillStyle=aurora;ctx.fillRect(0,0,w,h*.55);
+  for(let band=0;band<3;band++){ctx.beginPath();ctx.moveTo(0,h*.53);for(let x=0;x<=w;x+=12){const y=h*(.20+band*.10)+Math.sin(x*.018+band*2)*h*.045+Math.cos(x*.041+band)*h*.025;ctx.lineTo(x,y);}ctx.lineTo(w,h*.62);ctx.lineTo(0,h*.62);ctx.closePath();ctx.fillStyle=["#d9f7ff","#8bc9e4","#477eaa"][band];ctx.globalAlpha=.76-band*.12;ctx.fill();}
+  // Ice cliffs and blue fissures
+  for(let i=0;i<9;i++){const x=i*w/8,base=h*.73,peak=h*(.28+(i%3)*.06);ctx.fillStyle=i%2?"#b9e8f4":"#e6fbff";ctx.beginPath();ctx.moveTo(x-w*.08,base);ctx.lineTo(x,peak);ctx.lineTo(x+w*.08,base);ctx.closePath();ctx.fill();ctx.strokeStyle="#4cb5dc";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,peak+12);ctx.lineTo(x-7,base-8);ctx.stroke();}
+  // Aurora ribbons
+  for(let b=0;b<3;b++){ctx.beginPath();for(let x=0;x<=w;x+=8){const y=h*(.12+b*.055)+Math.sin(x*.012+b)*12;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=["#72ffd1","#73d8ff","#b5a6ff"][b];ctx.globalAlpha=.35;ctx.lineWidth=8;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;ctx.stroke();ctx.shadowBlur=0;}
+  // Crystal clusters
+  for(let i=0;i<13;i++){const x=(i*97+24)%w,y=h*(.64+(i%4)*.055),sz=12+(i%4)*7;ctx.globalAlpha=.9;ctx.fillStyle=i%2?"#9deaff":"#e7fcff";ctx.beginPath();ctx.moveTo(x,y-sz*1.7);ctx.lineTo(x+sz*.45,y);ctx.lineTo(x,y+sz*.2);ctx.lineTo(x-sz*.45,y);ctx.closePath();ctx.fill();ctx.strokeStyle="#ffffff";ctx.lineWidth=1.5;ctx.stroke();}
+  for(let i=0;i<45;i++){const x=(i*71+17)%w,y=(i*113+23)%h;ctx.globalAlpha=.45;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.arc(x,y,1+i%2,0,Math.PI*2);ctx.fill();}
  }else if(theme==="forest"){
   for(let i=0;i<34;i++){const x=(i*83+21)%w,y=(i*127+13)%h,r=9+(i%4)*3;ctx.globalAlpha=.32;ctx.fillStyle=i%3?"#061c11":"#9acb61";ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#6a482b";ctx.fillRect(x-2,y+r*.35,4,r*.9);}
   for(let i=0;i<8;i++){const x=(i*109+35)%w,y=(i*157+30)%h;ctx.globalAlpha=.85;ctx.fillStyle="#d6f58a";ctx.beginPath();ctx.arc(x,y,3+i%3,0,Math.PI*2);ctx.fill();}
@@ -313,7 +334,6 @@ function drawBoard(){
   for(let i=0;i<9;i++){const x=(i*127+33)%w,y=(i*179+25)%h;ctx.globalAlpha=.85;ctx.fillStyle="#f1d18a";ctx.beginPath();ctx.ellipse(x,y,17,9,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#287c50";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y-20);ctx.stroke();for(let a=-2;a<=2;a++){ctx.beginPath();ctx.moveTo(x-2,y-20);ctx.quadraticCurveTo(x+a*8,y-35,x+a*13,y-22);ctx.stroke();}
   }
  }
- ctx.restore();
  const cols=8,rows=10,margin=25,gap=5,tileW=(w-2*margin-gap*(cols-1))/cols,tileH=(h-2*margin-gap*(rows-1))/rows,points=[];
  for(let n=0;n<80;n++){
   const row=Math.floor(n/cols),rawCol=n%cols,col=row%2===0?rawCol:cols-1-rawCol;
